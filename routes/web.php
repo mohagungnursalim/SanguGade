@@ -11,6 +11,7 @@ use App\Livewire\Dashboard\PostsCreate;
 use App\Livewire\Dashboard\PostsEdit;
 use App\Livewire\Dashboard\RoleIndex;
 use App\Livewire\Dashboard\SaranaPrasarana;
+use App\Livewire\Dashboard\TagihanPedagangIndex;
 use App\Livewire\Dashboard\Tags;
 use App\Livewire\Dashboard\UserIndex;
 use Illuminate\Http\Request;
@@ -105,6 +106,7 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['auth'])->group(func
     Route::get('/sarana-prasarana', SaranaPrasarana::class)->name('sarana-prasarana');
     Route::get('/pendapatan-pasar', PendapatanPasarIndex::class)->name('pendapatan-pasar');
     Route::get('/data-pedagang', DataPedagang::class)->name('data-pedagang');
+    Route::get('/tagihan-pedagang', TagihanPedagangIndex::class)->name('tagihan-pedagang');
 
         /**
          * SETTINGS (Hanya bisa diakses oleh role admin)
