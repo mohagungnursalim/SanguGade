@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\DataController;
 use App\Http\Controllers\CkeditorController;
+use App\Http\Controllers\Dashboard\LaporanRekapitulasiController;
 use App\Livewire\Dashboard\Categories;
 use App\Livewire\Dashboard\Dashboard;
 use App\Livewire\Dashboard\DataPedagang;
@@ -105,6 +106,7 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['auth'])->group(func
     Route::get('/sarana-prasarana', SaranaPrasarana::class)->name('sarana-prasarana');
     Route::get('/pendapatan-pasar', PendapatanPasarIndex::class)->name('pendapatan-pasar');
     Route::get('/data-pedagang', DataPedagang::class)->name('data-pedagang');
+    Route::get('/laporan-rekapitulasi/cetak', LaporanRekapitulasiController::class)->name('laporan-rekapitulasi.cetak');
 
         /**
          * SETTINGS (Hanya bisa diakses oleh role admin)
