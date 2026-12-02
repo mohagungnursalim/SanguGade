@@ -57,6 +57,8 @@ class LaporanRekapitulasiController extends Controller
             ->values();
 
         $statusPedagang = PedagangCacheHelper::getStatusPedagangStats($activePasarId);
+        $jenisUsahaStats = PedagangCacheHelper::getJenisUsahaStats($activePasarId);
+        $jenisSaranaStats = PedagangCacheHelper::getJenisSaranaStats($activePasarId);
         $tagihanSummary = class_exists(\App\Helpers\TagihanCacheHelper::class)
             ? \App\Helpers\TagihanCacheHelper::getPeriodeSummary($tahun, $bulan, $activePasarId)
             : null;
@@ -80,20 +82,27 @@ class LaporanRekapitulasiController extends Controller
             'periode' => date('d/m/Y', strtotime($startDate)) . ' s/d ' . date('d/m/Y', strtotime($endDate)),
         };
 
+        $jabatanPenandatangan = ($activePasarId === null && $user && $user->hasRole('admin|opd'))
+            ? 'Kepala Bidang Pasar'
+            : 'Kepala Pasar';
+
         return view('dashboard.laporan-rekapitulasi-pdf', [
-            'periodeLabel'      => $periodeLabel,
-            'namaFilterPasar'   => $namaFilterPasar,
-            'totalPendapatan'   => $totalPendapatan,
-            'totalTransaksi'    => $totalTransaksi,
-            'totalPasar'        => $activePasarId ? 1 : PasarsCacheHelper::getTotalPasar(),
-            'pasarTotals'       => $pasarTotals,
-            'ringkasanPerPasar' => $ringkasanPerPasar,
-            'statusPedagang'    => $statusPedagang,
-            'tagihanSummary'    => $tagihanSummary,
-            'tahun'             => $tahun,
-            'bulanNama'         => $namaBulan[$bulan] ?? (string) $bulan,
-            'dicetakOleh'       => $user?->name ?? 'Administrator',
-            'tanggalCetak'      => now()->format('d/m/Y H:i'),
+            'periodeLabel'          => $periodeLabel,
+            'namaFilterPasar'       => $namaFilterPasar,
+            'totalPendapatan'       => $totalPendapatan,
+            'totalTransaksi'        => $totalTransaksi,
+            'totalPasar'            => $activePasarId ? 1 : PasarsCacheHelper::getTotalPasar(),
+            'pasarTotals'           => $pasarTotals,
+            'ringkasanPerPasar'     => $ringkasanPerPasar,
+            'statusPedagang'        => $statusPedagang,
+            'jenisUsahaStats'       => $jenisUsahaStats,
+            'jenisSaranaStats'      => $jenisSaranaStats,
+            'tagihanSummary'        => $tagihanSummary,
+            'tahun'                 => $tahun,
+            'bulanNama'             => $namaBulan[$bulan] ?? (string) $bulan,
+            'dicetakOleh'           => $user?->name ?? 'Administrator',
+            'tanggalCetak'          => now()->format('d/m/Y H:i'),
+            'jabatanPenandatangan'  => $jabatanPenandatangan,
         ]);
     }
 }

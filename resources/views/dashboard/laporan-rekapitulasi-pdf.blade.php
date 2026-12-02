@@ -61,29 +61,56 @@
 
         /* Kop Dinas */
         .kop-dinas {
-            text-align: center;
-            border-bottom: 3px double #111827;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-bottom: 4px solid #000000;
             padding-bottom: 10px;
             margin-bottom: 14px;
         }
 
+        .kop-dinas .kop-logo {
+            width: 68px;
+            height: auto;
+            flex-shrink: 0;
+        }
+
+        .kop-dinas .kop-text {
+            flex: 1;
+            text-align: center;
+            padding-right: 40px;
+        }
+
         .kop-dinas .instansi-atas {
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.6px;
             text-transform: uppercase;
+            color: #000000;
         }
 
         .kop-dinas .instansi-utama {
-            font-size: 15px;
-            font-weight: 800;
+            font-size: 14px;
+            font-weight: 700;
             text-transform: uppercase;
             margin: 2px 0;
+            color: #000000;
         }
 
         .kop-dinas .instansi-alamat {
+            font-size: 11px;
+            color: #111827;
+        }
+
+        .kop-dinas .instansi-email {
             font-size: 10px;
-            color: #4b5563;
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        .kop-dinas .instansi-email a {
+            color: #1d4ed8;
+            text-decoration: underline;
         }
 
         .doc-title {
@@ -222,9 +249,13 @@
     <div class="sheet">
         {{-- Kop Dinas Resmi --}}
         <div class="kop-dinas">
-            <div class="instansi-atas">Pemerintah Daerah — Sistem Informasi Pengelolaan Pasar</div>
-            <div class="instansi-utama">Dinas Perdagangan dan Pengelolaan Pasar (Sangu Gade)</div>
-            <div class="instansi-alamat">Laporan Resmi Rekapitulasi Pendapatan Retribusi (SSRD) &amp; Data Pedagang Pasar</div>
+            <img src="{{ asset('img/KotaPalu.png') }}" alt="Logo Kota Palu" class="kop-logo">
+            <div class="kop-text">
+                <div class="instansi-atas">PEMERINTAH KOTA PALU</div>
+                <div class="instansi-utama">DINAS PERDAGANGAN DAN PERINDUSTRIAN</div>
+                <div class="instansi-alamat">Jl. Rusa No. 38 Telp (0451) 4018643 - Fax (0451) 4018643 Palu 94234</div>
+                <div class="instansi-email">e-mail : <a href="mailto:dinasperdagind.kotapalu@gmail.com">dinasperdagind.kotapalu@gmail.com</a></div>
+            </div>
         </div>
 
         <div class="doc-title">
@@ -337,9 +368,67 @@
             </tbody>
         </table>
 
-        {{-- 4. Ringkasan Tagihan Retribusi Periode --}}
+        {{-- 4. Ringkasan Sarana Prasarana & SDM Pasar --}}
+        <div class="section-title">3. Rekapitulasi Sarana Prasarana &amp; Tenaga Pengelola</div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th class="text-center">Kios</th>
+                    <th class="text-center">Los</th>
+                    <th class="text-center">Lapak</th>
+                    <th class="text-center">Ruko</th>
+                    <th class="text-center">Kondisi Baik</th>
+                    <th class="text-center">Terpakai</th>
+                    <th class="text-center">Rusak</th>
+                    <th class="text-center">Kebersihan</th>
+                    <th class="text-center">Keamanan</th>
+                    <th class="text-center">PTT</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="text-center font-bold">{{ number_format($pasarTotals->total_kios ?? 0) }}</td>
+                    <td class="text-center font-bold">{{ number_format($pasarTotals->total_los ?? 0) }}</td>
+                    <td class="text-center font-bold">{{ number_format($pasarTotals->total_lapak ?? 0) }}</td>
+                    <td class="text-center font-bold">{{ number_format($pasarTotals->total_ruko ?? 0) }}</td>
+                    <td class="text-center">{{ number_format($pasarTotals->total_baik ?? 0) }}</td>
+                    <td class="text-center">{{ number_format($pasarTotals->total_terpakai ?? 0) }}</td>
+                    <td class="text-center">{{ number_format($pasarTotals->total_rusak ?? 0) }}</td>
+                    <td class="text-center">{{ number_format($pasarTotals->total_kebersihan ?? 0) }}</td>
+                    <td class="text-center">{{ number_format($pasarTotals->total_keamanan ?? 0) }}</td>
+                    <td class="text-center">{{ number_format($pasarTotals->total_ptt ?? 0) }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        {{-- 5. Komposisi Jenis Usaha & Sarana Pedagang --}}
+        <div class="section-title">4. Komposisi Jenis Usaha &amp; Sarana Pedagang</div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th width="50%">Top Jenis Usaha Pedagang</th>
+                    <th width="50%">Proporsi Sarana Berdagang</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="vertical-align: top;">
+                        @foreach (($jenisUsahaStats['labels'] ?? []) as $idx => $label)
+                            <div>• <strong>{{ $label }}</strong>: {{ number_format($jenisUsahaStats['data'][$idx] ?? 0) }} pedagang</div>
+                        @endforeach
+                    </td>
+                    <td style="vertical-align: top;">
+                        @foreach (($jenisSaranaStats['labels'] ?? []) as $idx => $label)
+                            <div>• <strong>{{ $label }}</strong>: {{ number_format($jenisSaranaStats['data'][$idx] ?? 0) }} unit</div>
+                        @endforeach
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        {{-- 6. Ringkasan Tagihan Retribusi Periode --}}
         @if ($tagihanSummary)
-        <div class="section-title">3. Ringkasan Status Tagihan Retribusi ({{ $bulanNama }} {{ $tahun }})</div>
+        <div class="section-title">5. Ringkasan Status Tagihan Retribusi ({{ $bulanNama }} {{ $tahun }})</div>
         <table class="data-table">
             <thead>
                 <tr>
@@ -368,7 +457,7 @@
         <div class="ttd-wrap">
             <div class="ttd-box">
                 <div>Mengetahui,</div>
-                <div class="font-bold">Kepala Dinas / Pengelola Pasar</div>
+                <div class="font-bold">{{ $jabatanPenandatangan }}</div>
                 <div class="ttd-space"></div>
                 <div class="font-bold">( ___________________________ )</div>
             </div>

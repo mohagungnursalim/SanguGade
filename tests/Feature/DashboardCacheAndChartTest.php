@@ -253,7 +253,8 @@ class DashboardCacheAndChartTest extends TestCase
         ]));
 
         $response->assertOk();
-        $response->assertSee('Dinas Perdagangan dan Pengelolaan Pasar (Sangu Gade)', false);
+        $response->assertSee('PEMERINTAH KOTA PALU', false);
+        $response->assertSee('DINAS PERDAGANGAN DAN PERINDUSTRIAN', false);
         $response->assertSee('Laporan Rekapitulasi Pengelolaan Pasar', false);
         $response->assertSee('Pasar Rau Trade Center');
         $response->assertSee('Pasar Kragilan');
