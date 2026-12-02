@@ -481,7 +481,7 @@
             </div>
         </div>
 
-        {{-- 5. Doughnut Chart: Status Pedagang (Aktif vs Keluar 30 Hari) --}}
+        {{-- 5. Doughnut Chart: Status Pedagang (Aktif & Keluar 30 Hari) --}}
         <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-6 flex flex-col justify-between lg:col-span-2">
             <div class="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-700 mb-4">
                 <div class="flex items-center gap-2">
@@ -490,7 +490,7 @@
                     </span>
                     <div>
                         <h3 class="text-sm font-bold text-gray-900 dark:text-white">
-                            Status Pedagang (Aktif vs Keluar)
+                            Status Pedagang (Aktif & Keluar)
                         </h3>
                         <p class="text-[11px] text-gray-500 dark:text-gray-400">
                             Perbandingan pedagang aktif di pasar dengan pedagang keluar (retensi 30 hari sebelum terhapus permanen)
