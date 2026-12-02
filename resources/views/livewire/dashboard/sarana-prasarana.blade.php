@@ -42,16 +42,17 @@
         </div>
 
         {{-- Tombol Tambah --}}
-        @can('create')
-        <button
-            type="button"
-            @click="openCreateModal()"
-            class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition"
-        >
-            <i class="fas fa-plus"></i>
-            Tambah Pasar
-        </button>
-        @endcan
+        @role('admin')
+            @can('create')
+            <button
+                type="button"
+                @click="openCreateModal()"
+                class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition">
+                <i class="fas fa-plus"></i>
+                Tambah Pasar
+            </button>
+            @endcan
+        @endrole
     </div>
 
 
@@ -89,6 +90,7 @@
     <thead>
         {{-- Baris 1 --}}
         <tr class="bg-gray-200 dark:bg-gray-700 dark:text-gray-200">
+            <th rowspan="2" class="border border-gray-600 px-2 py-2 align-middle whitespace-nowrap">Aksi</th>
             <th rowspan="2" class="border border-gray-600 px-2 py-2 align-middle whitespace-nowrap">No</th>
             <th rowspan="2" class="border border-gray-600 px-2 py-2 align-middle whitespace-nowrap min-w-[150px]">Nama Pasar</th>
             <th rowspan="2" class="border border-gray-600 px-2 py-2 align-middle whitespace-nowrap">Foto</th>
@@ -149,6 +151,43 @@
     ">
         @forelse ($pasars as $index => $pasar)
         <tr wire:key="pasar-row{{ $pasar->id }}" class="bg-white dark:bg-gray-800 hover:bg-blue-50 dark:hover:bg-gray-700 transition border-b border-gray-200 dark:border-gray-700">
+
+            {{-- Aksi --}}
+            <td class="border border-gray-600 dark:border-gray-700 px-2 py-2">
+                <div class="flex items-center justify-center gap-1">
+
+                    {{-- Tombol Edit menggunakan class 'btn-edit-pasar' dan dataset JSON --}}
+                    @can('update')
+                    @if (auth()->user()->hasRole('admin') || (int) auth()->user()->pasar_id === $pasar->id)
+                    <button
+                        type="button"
+                        data-pasar="{{ json_encode($pasar) }}"
+                        class="btn-edit-pasar inline-flex items-center justify-center w-7 h-7 rounded bg-amber-400 hover:bg-amber-500 text-white transition cursor-pointer"
+                        title="Edit"
+                    >
+                        <i class="fas fa-edit text-xs pointer-events-none"></i>
+                    </button>
+                    @endif
+                    @endcan
+
+                    {{-- Hapus --}}
+                    @can('delete')
+                        @role('admin')
+                            <button
+                                type="button"
+                                wire:click="confirmDelete({{ $pasar->id }})"
+                                wire:loading.attr="disabled"
+                                wire:target="confirmDelete({{ $pasar->id }})"
+                                class="inline-flex items-center justify-center w-7 h-7 rounded
+                                    bg-red-500 hover:bg-red-600 text-white transition disabled:opacity-50"
+                                title="Hapus">
+                                <i class="fas fa-trash text-xs"></i>
+                            </button>
+                        @endrole
+                    @endcan
+
+                </div>
+            </td>
 
             {{-- No --}}
             <td class="border border-gray-600 dark:border-gray-700 px-2 py-2">
@@ -278,18 +317,18 @@
 
                     {{-- Hapus --}}
                     @can('delete')
-                    @if (auth()->user()->pasar_id === $pasar->id || auth()->user()->hasRole('admin'))     
-                    <button
-                        type="button"
-                        wire:click="confirmDelete({{ $pasar->id }})"
-                        wire:loading.attr="disabled"
-                        wire:target="confirmDelete({{ $pasar->id }})"
-                        class="inline-flex items-center justify-center w-7 h-7 rounded
-                               bg-red-500 hover:bg-red-600 text-white transition disabled:opacity-50"
-                        title="Hapus">
-                        <i class="fas fa-trash text-xs"></i>
-                    </button>
-                    @endif
+                        @role('admin')
+                            <button
+                                type="button"
+                                wire:click="confirmDelete({{ $pasar->id }})"
+                                wire:loading.attr="disabled"
+                                wire:target="confirmDelete({{ $pasar->id }})"
+                                class="inline-flex items-center justify-center w-7 h-7 rounded
+                                    bg-red-500 hover:bg-red-600 text-white transition disabled:opacity-50"
+                                title="Hapus">
+                                <i class="fas fa-trash text-xs"></i>
+                            </button>
+                        @endrole
                     @endcan
 
                 </div>
@@ -474,8 +513,7 @@
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
         x-cloak
-        class="fixed inset-0 z-50 flex items-start justify-center bg-black/50 backdrop-blur-sm overflow-y-auto py-8 px-4"
-    >
+        class="fixed inset-0 z-50 flex items-start justify-center bg-black/50 backdrop-blur-sm overflow-y-auto py-8 px-4">
         <div
             
             x-transition:enter="transition ease-out duration-300"
@@ -817,7 +855,7 @@
                         </div>
                     </fieldset>
 
-                    {{-- 5. Pengelolaan --}}
+                    {{-- 5. Pengelolaan Add --}}
                     <fieldset class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
                         <legend class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3 flex items-center gap-2">
                             <i class="fas fa-user-tie"></i> Pengelolaan Pasar
@@ -1112,7 +1150,7 @@
                         <legend class="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3 flex items-center gap-2">
                             <i class="fas fa-users"></i> Data Aktivitas &amp; Kapasitas
                         </legend>
-                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
                             @foreach([
                                 ['editJumlahPedagang', 'Pedagang Tetap'],
                                 ['editPtt', 'Pedagang Tidak Tetap (PTT)'],
@@ -1121,15 +1159,17 @@
                                 ['editLapak', 'Lapak Pelataran'],
                                 ['editRuko', 'Ruko'],
                             ] as [$field, $label])
-                            <div>
-                                <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">{{ $label }}</label>
+                            <div class="min-w-0">
+                                <label class="block h-12 mb-3 text-sm font-medium leading-5 text-gray-600 dark:text-gray-400">
+                                    {{ $label }}
+                                </label>
                                 <input
                                     wire:model.defer="{{ $field }}"
                                     type="number"
                                     min="0"
-                                    class="w-full px-2 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
-                                           bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent text-center"
+                                    class="block w-full h-11 px-3 text-sm text-center border border-gray-300 dark:border-gray-600
+                                           rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white
+                                           focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                                 />
                                 @error($field)
                                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -1190,6 +1230,7 @@
                                     wire:model.defer="{{ $field }}"
                                     type="number"
                                     min="0"
+                                    value="0"
                                     class="w-full px-2 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
                                            bg-white dark:bg-gray-700 text-gray-900 dark:text-white
                                            focus:ring-2 focus:ring-blue-500 focus:border-transparent text-center"
