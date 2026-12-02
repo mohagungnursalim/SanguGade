@@ -243,4 +243,21 @@ class DashboardCacheAndChartTest extends TestCase
             ->assertSet('timeframe', 'periode')
             ->assertDispatched('chart-data-updated');
     }
+
+    public function test_dashboard_rekapitulasi_pdf_report_renders_kop_dinas_and_metrics(): void
+    {
+        $response = $this->actingAs($this->adminUser)->get(route('dashboard.laporan-rekapitulasi.cetak', [
+            'timeframe' => 'tahun',
+            'tahun' => 2026,
+            'bulan' => 5,
+        ]));
+
+        $response->assertOk();
+        $response->assertSee('PEMERINTAH KOTA PALU', false);
+        $response->assertSee('DINAS PERDAGANGAN DAN PERINDUSTRIAN', false);
+        $response->assertSee('Laporan Rekapitulasi Pengelolaan Pasar', false);
+        $response->assertSee('Pasar Rau Trade Center');
+        $response->assertSee('Pasar Kragilan');
+        $response->assertSee('Rp 4.500.000');
+    }
 }

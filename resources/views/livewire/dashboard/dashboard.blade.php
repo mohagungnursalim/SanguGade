@@ -22,12 +22,137 @@
             </div>
         </div>
 
-        {{-- Badge Status Cache Global --}}
-        <div class="flex items-center gap-2">
+        {{-- Badge Status Cache Global & Tombol Cetak Laporan PDF --}}
+        <div class="flex flex-wrap items-center gap-2" x-data="{ printModalOpen: false, printTimeframe: '{{ $timeframe }}' }">
+           @can('read')
+                @can('export')
+                <button
+                    type="button"
+                    @click="printModalOpen = true"
+                    class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Cetak Laporan (PDF)</span>
+                </button>
+                @endcan
+           @endcan
+
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 Diperbarui {{ $lastUpdated->diffForHumans() }}
             </span>
+
+            @can('read')
+                @can('export')
+                {{-- Modal Filter Cetak Laporan PDF --}}
+                <div
+                    x-show="printModalOpen"
+                    x-cloak
+                    class="fixed inset-0 z-50 overflow-y-auto"
+                    role="dialog"
+                    aria-modal="true">
+                    <div x-show="printModalOpen" class="fixed inset-0 bg-gray-900/60 backdrop-blur-xs" @click="printModalOpen = false"></div>
+                    <div class="flex min-h-full items-center justify-center p-4">
+                        <div
+                            class="relative w-full max-w-lg bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden"
+                            @click.stop
+                        >
+                            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+                                <h3 class="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-file-pdf text-rose-600"></i>
+                                    Filter Cetak Laporan Rekapitulasi
+                                </h3>
+                                <button type="button" @click="printModalOpen = false" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1 rounded-lg">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+    
+                            <form
+                                action="{{ route('dashboard.laporan-rekapitulasi.cetak') }}"
+                                method="GET"
+                                target="_blank"
+                                @submit="printModalOpen = false"
+                                class="p-6 space-y-4"
+                            >
+                                {{-- Filter Pasar: Admin & OPD bisa pilih, Operator terkunci --}}
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Pasar</label>
+                                    @if(auth()->user()->hasRole('admin|opd'))
+                                        <select name="pasar_id" class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white">
+                                            <option value="">Semua Pasar (Konsolidasi)</option>
+                                            @foreach($pasars as $p)
+                                                <option value="{{ $p->id }}" @selected((string)$pasarId === (string)$p->id)>{{ $p->nama_pasar }} ({{ $p->kecamatan }})</option>
+                                            @endforeach
+                                        </select>
+                                    @else
+                                        <input
+                                            type="text"
+                                            readonly
+                                            value="{{ auth()->user()->pasar?->nama_pasar ?? 'Pasar Terdaftar' }}"
+                                            class="w-full px-3 py-2 text-xs bg-gray-100 dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded-lg text-gray-700 dark:text-gray-200 cursor-not-allowed"
+                                        >
+                                        <input type="hidden" name="pasar_id" value="{{ auth()->user()->pasar_id }}">
+                                    @endif
+                                </div>
+    
+                                {{-- Jenis Periode --}}
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Jenis Periode Laporan</label>
+                                    <select name="timeframe" x-model="printTimeframe" class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white">
+                                        <option value="bulan">Per Bulan</option>
+                                        <option value="tahun">Per Tahun (Semua Tahun)</option>
+                                        <option value="hari">Per Hari (Bulan Terpilih)</option>
+                                        <option value="periode">Rentang Tanggal (A ke B)</option>
+                                    </select>
+                                </div>
+    
+                                {{-- Tahun & Bulan --}}
+                                <div class="grid grid-cols-2 gap-4" x-show="printTimeframe !== 'periode' && printTimeframe !== 'tahun'">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Tahun</label>
+                                        <select name="tahun" class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white">
+                                            @foreach($tahunList as $th)
+                                                <option value="{{ $th }}" @selected((int)$selectedTahun === (int)$th)>{{ $th }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Bulan</label>
+                                        <select name="bulan" class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white">
+                                            @foreach([1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'] as $num => $namaBln)
+                                                <option value="{{ $num }}" @selected((int)$selectedBulan === (int)$num)>{{ $namaBln }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
+    
+                                {{-- Rentang Tanggal --}}
+                                <div class="grid grid-cols-2 gap-4" x-show="printTimeframe === 'periode'">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Dari Tanggal</label>
+                                        <input type="date" name="start_date" value="{{ $startDate }}" class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Sampai Tanggal</label>
+                                        <input type="date" name="end_date" value="{{ $endDate }}" class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white">
+                                    </div>
+                                </div>
+    
+                                <div class="flex justify-end gap-2 pt-4 border-t border-gray-200 dark:border-gray-700">
+                                    <button type="button" @click="printModalOpen = false" class="px-4 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600">
+                                        Batal
+                                    </button>
+                                    <button type="submit" class="inline-flex items-center gap-2 px-5 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-xs transition">
+                                        <i class="fa-solid fa-print"></i>
+                                        <span>Cetak Laporan</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>         
+                @endcan
+            @endcan
+
         </div>
     </div>
 

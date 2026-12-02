@@ -35,28 +35,30 @@
         <div class="flex flex-wrap items-center gap-2">
             {{-- Tombol Import Excel --}}
             @can('create')
-            <button
-                type="button"
-                @click="openImportModal()"
-                class="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-700 rounded-lg shadow-sm transition"
-            >
-                <i class="fas fa-file-import text-blue-500"></i> Import Excel
-            </button>
+                @can('import')
+                <button
+                    type="button"
+                    @click="openImportModal()"
+                    class="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-700 rounded-lg shadow-sm transition">
+                    <i class="fas fa-file-import text-blue-500"></i> Import Excel
+                </button>
+                @endcan
             @endcan
 
             {{-- Tombol Export Excel --}}
             @can('read')
-            <button
-                type="button"
-                wire:click="exportExcel"
-                wire:target="exportExcel"
-                wire:loading.attr="disabled"
-                class="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition disabled:opacity-50"
-            >
-                <i class="fas fa-file-excel" wire:loading.remove wire:target="exportExcel"></i>
-                <i class="fas fa-spinner fa-spin" wire:loading wire:target="exportExcel"></i>
-                Export Excel
-            </button>
+                @can('export')
+                <button
+                    type="button"
+                    wire:click="exportExcel"
+                    wire:target="exportExcel"
+                    wire:loading.attr="disabled"
+                    class="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition disabled:opacity-50">
+                    <i class="fas fa-file-excel" wire:loading.remove wire:target="exportExcel"></i>
+                    <i class="fas fa-spinner fa-spin" wire:loading wire:target="exportExcel"></i>
+                    Export Excel
+                </button>    
+                @endcan
             @if ($lastExportFile)
                 <button
                     type="button"
