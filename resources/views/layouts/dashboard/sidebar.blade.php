@@ -154,7 +154,8 @@
 
                  <ul id="dropdown-settings" class="{{ request()->routeIs(
                      'dashboard.roles.*',
-                     'dashboard.users.index'
+                     'dashboard.users.index',
+                     'dashboard.announcements.index'
                   ) ? '' : 'hidden' }} py-2 space-y-2">
 
                      {{-- ROLE & PERMISSIONS --}}
@@ -171,7 +172,8 @@
 
                          <ul id="dropdown-role-permission" class="{{ request()->routeIs(
                               'dashboard.roles.*',
-                              'dashboard.users.index'
+                              'dashboard.users.index',
+                              'dashboard.announcements.index'
                         ) ? '' : 'hidden' }} py-2 space-y-2">
                              {{-- Roles --}}
                              <li>
@@ -182,6 +184,16 @@
                                        {{ request()->routeIs('dashboard.roles.*') ? 'bg-gray-200 dark:bg-gray-600' : '' }}">
                                      <i class="fa-solid fa-arrow-right"></i>
                                      <span class="ml-2">Peran</span>
+                                 </a>
+                             </li>
+                             <li>
+                                 <a wire:navigate href="{{ route('dashboard.announcements.index') }}"
+                                     class="flex items-center w-full p-2 pl-16 rounded-lg transition
+                                       text-gray-900 dark:text-white
+                                       hover:bg-gray-100 dark:hover:bg-gray-700
+                                       {{ request()->routeIs('dashboard.announcements.index') ? 'bg-gray-200 dark:bg-gray-600' : '' }}">
+                                     <i class="fa-solid fa-bullhorn"></i>
+                                     <span class="ml-2">Informasi</span>
                                  </a>
                              </li>
 

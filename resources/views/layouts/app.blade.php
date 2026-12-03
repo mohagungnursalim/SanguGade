@@ -47,6 +47,9 @@
             </main>
         </div>
 
+        @auth
+            <livewire:dashboard.announcement-popup />
+        @endauth
 
     <script>
         if ('serviceWorker' in navigator) {
