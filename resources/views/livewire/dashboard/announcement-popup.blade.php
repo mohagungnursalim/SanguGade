@@ -1,8 +1,9 @@
 <div wire:poll.10s="checkForAnnouncement">
     @if ($currentAnnouncement)
         <div class="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-labelledby="information-popup-title">
-            <section class="relative w-full max-w-lg rounded-2xl bg-white p-6 text-center shadow-2xl dark:bg-gray-800 sm:p-8">
-                <button type="button" wire:click="dismiss" aria-label="Tutup popup"
+            <section x-data="{ open: true }" x-show="open" x-transition
+                class="relative w-full max-w-lg rounded-2xl bg-white p-6 text-center shadow-2xl dark:bg-gray-800 sm:p-8">
+                <button type="button" x-on:click="open = false" wire:click="dismiss" aria-label="Tutup popup"
                     class="absolute right-3 top-3 rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-700 dark:hover:text-white">
                     <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
@@ -28,7 +29,7 @@
                     </p>
                 @endif
 
-                <button type="button" wire:click="dismiss"
+                <button type="button" x-on:click="open = false" wire:click="dismiss"
                     class="mt-6 rounded-lg bg-green-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-green-800">
                     Mengerti
                 </button>
