@@ -40,6 +40,7 @@
             request()->routeIs('dashboard.data-pedagang') => 'Data Pedagang',
             request()->routeIs('dashboard.roles.*') => 'Peran',
             request()->routeIs('dashboard.users.index') => 'Akun Login',
+            request()->routeIs('dashboard.announcements.index') => 'Informasi & Pengumuman',
             request()->routeIs('dashboard.profile') => 'Profil',
             request()->routeIs('dashboard.posts.create') => 'Tambah Berita',
             request()->routeIs('dashboard.posts.edit') => 'Edit Berita',
@@ -74,6 +75,10 @@
             {{ $slot }}
         </div>
     </div>
+
+    @auth
+        <livewire:dashboard.announcement-popup />
+    @endauth
 
     @include('layouts.dashboard.footer')
 
