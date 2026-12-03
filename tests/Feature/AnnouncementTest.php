@@ -56,6 +56,7 @@ class AnnouncementTest extends TestCase
             ->test(AnnouncementPopup::class)
             ->assertSee('Semangat!')
             ->call('dismiss')
+            ->assertSet('currentAnnouncement', null)
             ->call('checkForAnnouncement')
             ->assertDontSee('Semangat!');
     }
