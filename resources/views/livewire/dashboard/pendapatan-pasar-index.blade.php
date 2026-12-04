@@ -798,7 +798,7 @@
 
                             {{-- Bukti SSRD --}}
                             <div class="sm:col-span-3">
-                                <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Foto Bukti SSRD</label>
+                                <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Foto Bukti SSRD/Setoran Bank</label>
                                 <div class="relative border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-4 text-center hover:border-emerald-400 transition">
                                     <input
                                         type="file"
@@ -841,7 +841,7 @@
                                     />
                                     <div x-show="!isUploading">
                                         <i class="fas fa-cloud-upload-alt text-2xl text-gray-300 dark:text-gray-500 mb-1"></i>
-                                        <p class="text-xs text-gray-500 dark:text-gray-400">Klik untuk memilih foto bukti SSRD</p>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">Klik untuk memilih foto bukti SSRD/Setoran Bank</p>
                                         <p class="text-[10px] text-gray-400 dark:text-gray-500">JPG, PNG, WEBP — maksimal 5 MB</p>
                                     </div>
                                     <div x-show="isUploading" x-cloak class="flex items-center justify-center gap-2 text-emerald-600 text-xs py-2">
@@ -870,7 +870,7 @@
                                 </div>
                                 @if ($bukti_ssrd)
                                     <div x-show="!selectedImagePreview" class="mt-3 flex items-center gap-3">
-                                        <img src="{{ $bukti_ssrd->temporaryUrl() }}" alt="Preview bukti SSRD" class="w-24 h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
+                                        <img src="{{ $bukti_ssrd->temporaryUrl() }}" alt="Preview bukti SSRD/Setoran" class="w-24 h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
                                         <button type="button" wire:click="removeBuktiSsrd" @click="$refs.buktiSsrdInput.value = ''" class="text-xs text-red-500 hover:text-red-700 flex items-center gap-1">
                                             <i class="fas fa-trash"></i> Hapus foto
                                         </button>
@@ -1174,7 +1174,7 @@
 
                             {{-- Bukti SSRD --}}
                             <div class="sm:col-span-3">
-                                <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Foto Bukti SSRD</label>
+                                <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Foto Bukti SSRD/Setoran Bank</label>
                                 @if ($edit_bukti_ssrd)
                                     <div x-show="!selectedImagePreview" class="mb-3 flex items-center gap-3">
                                         <img src="{{ $edit_bukti_ssrd->temporaryUrl() }}" alt="Preview bukti SSRD" class="w-24 h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
@@ -1184,7 +1184,7 @@
                                     </div>
                                 @elseif ($edit_bukti_ssrd_path)
                                     <div x-show="!selectedImagePreview" class="mb-3 flex items-center gap-3">
-                                        <img src="{{ asset('storage/' . $edit_bukti_ssrd_path) }}" alt="Foto bukti SSRD saat ini" class="w-24 h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
+                                        <img src="{{ asset('storage/' . $edit_bukti_ssrd_path) }}" alt="Foto bukti SSRD/Setoran Bank saat ini" class="w-24 h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
                                         <p class="text-xs text-gray-500 dark:text-gray-400">Foto saat ini. Unggah file baru untuk menggantinya.</p>
                                     </div>
                                 @endif
@@ -1402,16 +1402,16 @@
 
                     <template x-if="detailItem.bukti_ssrd">
                         <div>
-                            <span class="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider block mb-2">Foto Bukti SSRD:</span>
+                            <span class="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider block mb-2">Foto Bukti SSRD/Setoran Bank/Setoran Bank:</span>
                             <button
                                 type="button"
                                 @click="openImagePreview(detailItem.bukti_ssrd)"
                                 class="block cursor-zoom-in rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                                aria-label="Perbesar foto bukti SSRD"
+                                aria-label="Perbesar foto bukti SSRD/Setoran Bank"
                             >
                                 <img
                                     :src="storageUrl(detailItem.bukti_ssrd)"
-                                    alt="Foto bukti SSRD"
+                                    alt="Foto bukti SSRD/Setoran Bank"
                                     class="max-h-64 max-w-full object-contain rounded-lg border border-gray-200 dark:border-gray-600 hover:opacity-90 transition"
                                 />
                             </button>
@@ -1447,7 +1447,7 @@
     </div>
     @endcan
 
-    {{-- Modal preview foto bukti SSRD --}}
+    {{-- Modal preview foto bukti SSRD/Setoran Bank --}}
     <div
         x-show="imagePreviewOpen"
         @click.self="closeImagePreview()"
@@ -1461,7 +1461,7 @@
         class="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4"
         role="dialog"
         aria-modal="true"
-        aria-label="Preview foto bukti SSRD"
+        aria-label="Preview foto bukti SSRD/Setoran Bank"
     >
         <div class="relative flex max-h-full max-w-full flex-col items-center">
             <button
@@ -1474,7 +1474,7 @@
             </button>
             <img
                 :src="imagePreviewSrc"
-                alt="Preview foto bukti SSRD"
+                alt="Preview foto bukti SSRD/Setoran Bank"
                 class="max-h-[85vh] max-w-[90vw] rounded-lg object-contain shadow-2xl"
             />
         </div>
