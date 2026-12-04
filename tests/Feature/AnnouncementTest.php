@@ -43,6 +43,64 @@ class AnnouncementTest extends TestCase
         ]);
     }
 
+    public function test_admin_can_send_an_announcement_to_selected_users_only(): void
+    {
+        $admin = $this->createAdmin();
+        $recipient = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        Livewire::actingAs($admin)
+            ->test(AnnouncementManager::class)
+            ->set('message', 'Khusus untuk pengguna terpilih')
+            ->set('sendToAll', false)
+            ->set('selectedUsers', [(string) $recipient->id])
+            ->call('publish')
+            ->assertHasNoErrors();
+
+        $announcement = Announcement::firstOrFail();
+        $this->assertFalse($announcement->send_to_all);
+        $this->assertDatabaseHas('announcement_recipients', [
+            'announcement_id' => $announcement->id,
+            'user_id' => $recipient->id,
+        ]);
+
+        Livewire::actingAs($recipient)
+            ->test(AnnouncementPopup::class)
+            ->assertSee('Khusus untuk pengguna terpilih');
+
+        Livewire::actingAs($otherUser)
+            ->test(AnnouncementPopup::class)
+            ->assertDontSee('Khusus untuk pengguna terpilih');
+    }
+
+    public function test_selected_recipients_are_required_when_not_sending_to_everyone(): void
+    {
+        Livewire::actingAs($this->createAdmin())
+            ->test(AnnouncementManager::class)
+            ->set('message', 'Pengumuman tanpa penerima')
+            ->set('sendToAll', false)
+            ->call('publish')
+            ->assertHasErrors('selectedUsers');
+
+        $this->assertDatabaseCount('announcements', 0);
+    }
+
+    public function test_announcement_audio_uses_global_player_and_stops_when_dismissed(): void
+    {
+        $recipient = User::factory()->create();
+        Announcement::create([
+            'message' => 'Ada audio',
+            'audio_path' => 'announcements/laugh.mp3',
+        ]);
+
+        Livewire::actingAs($recipient)
+            ->test(AnnouncementPopup::class)
+            ->assertSee('Putar suara')
+            ->assertDispatched('announcement-audio-play', url: asset('storage/announcements/laugh.mp3'))
+            ->call('dismiss')
+            ->assertDispatched('announcement-audio-stop');
+    }
+
     public function test_announcement_popup_only_shows_an_announcement_once_per_user(): void
     {
         $admin = $this->createAdmin();

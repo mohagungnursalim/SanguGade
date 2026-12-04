@@ -1,8 +1,11 @@
-<div class="mx-auto max-w-4xl space-y-6">
+<div
+    x-data="{ deleteModalOpen: false, announcementToDelete: { id: null, message: '' } }"
+    x-on:keydown.escape.window="deleteModalOpen = false"
+    class="mx-auto max-w-4xl space-y-6">
     <div>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Informasi & Pengumuman</h1>
         <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
-            Informasi yang dikirim akan muncul sebagai popup untuk semua pengguna saat mereka membuka aplikasi.
+            Tentukan penerima informasi. Pengumuman muncul sebagai popup saat penerima membuka aplikasi.
         </p>
     </div>
 
@@ -16,6 +19,32 @@
                 class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-3 text-sm text-gray-900 focus:border-green-500 focus:ring-green-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"></textarea>
             @error('message') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
         </div>
+
+        <fieldset class="space-y-3">
+            <legend class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">Penerima</legend>
+            <label class="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                <input type="checkbox" wire:model.live="sendToAll"
+                    class="rounded border-gray-300 text-green-700 focus:ring-green-600">
+                Kirim ke semua pengguna
+            </label>
+
+            @if (! $sendToAll)
+                <div class="max-h-64 space-y-2 overflow-y-auto rounded-lg border border-gray-200 p-3 dark:border-gray-600">
+                    @forelse ($users as $user)
+                        <label wire:key="announcement-recipient-{{ $user->id }}"
+                            class="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
+                            <input type="checkbox" wire:model="selectedUsers" value="{{ $user->id }}"
+                                class="mt-1 rounded border-gray-300 text-green-700 focus:ring-green-600">
+                            <span>{{ $user->name }} <span class="text-gray-500">({{ $user->email }})</span></span>
+                        </label>
+                    @empty
+                        <p class="text-sm text-gray-500">Belum ada pengguna.</p>
+                    @endforelse
+                </div>
+                @error('selectedUsers') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+                @error('selectedUsers.*') <p class="text-sm text-red-600">{{ $message }}</p> @enderror
+            @endif
+        </fieldset>
 
         <div class="grid gap-5 md:grid-cols-2">
             <div>
@@ -31,7 +60,7 @@
 
             <div>
                 <label for="audio" class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
-                    Suara ketawa / audio (opsional)
+                    Suara himbauan / audio (opsional)
                 </label>
                 <input id="audio" type="file" wire:model="audio" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,.mp3,.wav,.ogg,.m4a"
                     class="block w-full cursor-pointer rounded-lg border border-gray-300 bg-gray-50 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300">
@@ -44,7 +73,7 @@
         <button type="submit" wire:loading.attr="disabled" wire:target="publish,image,audio"
             class="inline-flex items-center rounded-lg bg-green-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-green-800 disabled:opacity-50">
             <i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i>
-            Kirim ke Semua Pengguna
+            Kirim Pengumuman
         </button>
     </form>
 
@@ -54,11 +83,15 @@
             <article wire:key="announcement-{{ $announcement->id }}" class="border-t border-gray-200 py-4 first:border-0 first:pt-0 dark:border-gray-700">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="text-sm font-medium text-gray-900 dark:text-white">
-                        {{ $announcement->message ?: 'Informasi terkirim' }}
+                        {{ $announcement->message ?: '' }}
                     </p>
                     <time class="text-xs text-gray-500 dark:text-gray-400">{{ $announcement->created_at->format('d M Y, H:i') }}</time>
                 </div>
                 <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Dikirim oleh {{ $announcement->sender?->name ?? 'Admin' }}</p>
+                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    Penerima:
+                    {{ $announcement->send_to_all ? 'Semua pengguna' : $announcement->recipients->pluck('name')->join(', ') }}
+                </p>
                 <div class="mt-3 flex flex-wrap items-end justify-between gap-4">
                     <div class="flex flex-wrap items-end gap-4">
                         @if ($announcement->image_path)
@@ -70,9 +103,8 @@
                             </audio>
                         @endif
                     </div>
-                    <button type="button" wire:click="deleteAnnouncement({{ $announcement->id }})"
-                        wire:confirm="Hapus riwayat informasi ini? Informasi tidak akan muncul lagi dan file lampirannya ikut dihapus."
-                        wire:loading.attr="disabled"
+                    <button type="button"
+                        x-on:click="announcementToDelete = { id: {{ $announcement->id }}, message: @js($announcement->message ?: '') }; deleteModalOpen = true"
                         class="inline-flex items-center rounded-lg border border-red-300 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50 dark:border-red-700 dark:text-red-400 dark:hover:bg-red-950">
                         <i class="fa-solid fa-trash me-2" aria-hidden="true"></i>
                         Hapus
@@ -83,4 +115,51 @@
             <p class="text-sm text-gray-500 dark:text-gray-400">Belum ada informasi yang dikirim.</p>
         @endforelse
     </section>
+
+    <div
+        x-cloak
+        x-show="deleteModalOpen"
+        x-transition.opacity
+        x-on:click.self="deleteModalOpen = false"
+        class="fixed inset-0 z-[110] flex items-center justify-center bg-gray-950/60 p-4 backdrop-blur-sm"
+        role="presentation">
+        <section
+            x-show="deleteModalOpen"
+            x-transition
+            x-on:click.stop
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-announcement-title"
+            aria-describedby="delete-announcement-description"
+            class="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-800">
+            <div class="flex items-start gap-4 border-b border-gray-100 p-6 dark:border-gray-700">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-950 dark:text-red-400">
+                    <i class="fa-solid fa-trash-can text-lg" aria-hidden="true"></i>
+                </div>
+                <div class="min-w-0">
+                    <h2 id="delete-announcement-title" class="text-lg font-semibold text-gray-900 dark:text-white">
+                        Hapus pengumuman?
+                    </h2>
+                    <p class="mt-1 break-words text-sm text-gray-600 dark:text-gray-300" x-text="announcementToDelete.message"></p>
+                </div>
+            </div>
+
+            <div class="p-6 pt-4">
+                <p id="delete-announcement-description" class="text-sm leading-6 text-gray-600 dark:text-gray-300">
+                    Pengumuman ini akan dihapus permanen dan tidak akan ditampilkan lagi. File gambar dan audio lampiran juga akan dihapus.
+                </p>
+                <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-center">
+                    <button type="button" x-on:click="deleteModalOpen = false"
+                        class="inline-flex justify-center rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+                        Batal
+                    </button>
+                    <button type="button"
+                        x-on:click="deleteModalOpen = false; $wire.deleteAnnouncement(announcementToDelete.id)"
+                        class="inline-flex justify-center rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-300 dark:focus:ring-red-900">
+                        Ya, hapus pengumuman
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
 </div>

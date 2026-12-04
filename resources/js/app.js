@@ -3,6 +3,38 @@ import 'flowbite';
 
 import "@fortawesome/fontawesome-free/css/all.min.css";
 
+const announcementAudio = new Audio();
+announcementAudio.preload = 'auto';
+
+window.addEventListener('announcement-audio-play', (event) => {
+    const url = event.detail?.url;
+
+    if (!url) {
+        return;
+    }
+
+    const source = new URL(url, window.location.href).href;
+
+    if (announcementAudio.src === source && !announcementAudio.paused) {
+        return;
+    }
+
+    announcementAudio.pause();
+    announcementAudio.src = source;
+    announcementAudio.currentTime = 0;
+    announcementAudio.play().catch((error) => {
+        if (error.name !== 'NotAllowedError') {
+            console.error('Audio pengumuman gagal diputar:', error);
+        }
+    });
+});
+
+window.addEventListener('announcement-audio-stop', () => {
+    announcementAudio.pause();
+    announcementAudio.removeAttribute('src');
+    announcementAudio.load();
+});
+
 // Store global untuk theme
 Alpine.store('theme', {
   dark: localStorage.getItem('dark') === 'true',
@@ -27,4 +59,3 @@ document.addEventListener('livewire:navigated', () => {
         Alpine.store('theme').dark = dark;
     }
 });
-
