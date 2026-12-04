@@ -193,7 +193,7 @@
                     </div>
                     <input
                         type="text"
-                        wire:model.live.debounce.350ms="search"
+                        wire:model.live.debounce.500ms="search"
                         placeholder="Ketik kata kunci pencarian..."
                         class="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-lg
                                focus:ring-emerald-500 focus:border-emerald-500
@@ -207,7 +207,7 @@
             <div>
                 <label class="block text-[11px] font-semibold text-gray-600 dark:text-gray-400 mb-1">Pasar</label>
                 <select
-                    wire:model.live="filterPasar"
+                    wire:model.live.debounce.500ms="filterPasar"
                     class="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-lg
                            focus:ring-emerald-500 focus:border-emerald-500 block w-full py-2 px-2.5
                            dark:bg-gray-700 dark:border-gray-600 dark:text-white"
@@ -223,7 +223,7 @@
             <div>
                 <label class="block text-[11px] font-semibold text-gray-600 dark:text-gray-400 mb-1">Tahun Retribusi</label>
                 <select
-                    wire:model.live="filterTahun"
+                    wire:model.live.debounce.500ms="filterTahun"
                     class="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-lg
                            focus:ring-emerald-500 focus:border-emerald-500 block w-full py-2 px-2.5
                            dark:bg-gray-700 dark:border-gray-600 dark:text-white"
@@ -240,7 +240,7 @@
                 <label class="block text-[11px] font-semibold text-gray-600 dark:text-gray-400 mb-1">Dari Tgl Setor</label>
                 <input
                     type="date"
-                    wire:model.live="filterStartDate"
+                    wire:model.live.debounce.500ms="filterStartDate"
                     class="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-lg
                            focus:ring-emerald-500 focus:border-emerald-500 block w-full py-2 px-2.5
                            dark:bg-gray-700 dark:border-gray-600 dark:text-white"
@@ -252,7 +252,7 @@
                 <label class="block text-[11px] font-semibold text-gray-600 dark:text-gray-400 mb-1">Sampai Tgl Setor</label>
                 <input
                     type="date"
-                    wire:model.live="filterEndDate"
+                    wire:model.live.debounce.500ms="filterEndDate"
                     class="bg-gray-50 border border-gray-300 text-gray-900 text-xs rounded-lg
                            focus:ring-emerald-500 focus:border-emerald-500 block w-full py-2 px-2.5
                            dark:bg-gray-700 dark:border-gray-600 dark:text-white"
