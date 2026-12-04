@@ -25,19 +25,19 @@ class AnnouncementManager extends Component
 
     public function publish(): void
     {
-        abort_unless(Auth::user()?->hasRole('admin'), 403);
+        $this->authorizeAnnouncementAccess();
 
         $validated = $this->validate([
             'message' => 'nullable|string|max:500',
             'image' => 'nullable|image|max:5120',
-            'audio' => 'nullable|mimes:mp3,wav,ogg,m4a|max:10240',
+            'audio' => 'nullable|file|max:10240|mimetypes:audio/mpeg,audio/wav,audio/x-wav,audio/ogg,audio/mp4,audio/x-m4a,audio/webm,video/webm',
             'sendToAll' => 'required|boolean',
             'selectedUsers' => 'array',
             'selectedUsers.*' => 'required|integer|distinct|exists:users,id',
         ], [
             'image.image' => 'File informasi harus berupa gambar.',
             'image.max' => 'Ukuran gambar maksimal 5 MB.',
-            'audio.mimes' => 'Audio harus berformat MP3, WAV, OGG, atau M4A.',
+            'audio.mimes' => 'Audio harus berformat MP3, WAV, OGG, M4A, atau WEBM.',
             'audio.max' => 'Ukuran audio maksimal 10 MB.',
             'selectedUsers.required' => 'Pilih setidaknya satu penerima.',
             'selectedUsers.*.exists' => 'Salah satu penerima yang dipilih tidak valid.',
@@ -70,6 +70,7 @@ class AnnouncementManager extends Component
 
         $this->reset(['message', 'image', 'audio', 'selectedUsers']);
         $this->sendToAll = true;
+        $this->dispatch('announcement-form-reset');
         $this->dispatch(
             'notify',
             type: 'success',
@@ -81,7 +82,7 @@ class AnnouncementManager extends Component
 
     public function deleteAnnouncement(int $announcementId): void
     {
-        abort_unless(Auth::user()?->hasRole('admin'), 403);
+        $this->authorizeAnnouncementAccess();
 
         $announcement = Announcement::findOrFail($announcementId);
         $mediaPaths = array_filter([$announcement->image_path, $announcement->audio_path]);
@@ -97,11 +98,16 @@ class AnnouncementManager extends Component
 
     public function render()
     {
-        abort_unless(Auth::user()?->hasRole('admin'), 403);
+        $this->authorizeAnnouncementAccess();
 
         return view('livewire.dashboard.announcements', [
             'announcements' => Announcement::with(['sender', 'recipients:id,name'])->latest()->limit(10)->get(),
             'users' => User::query()->orderBy('name')->get(['id', 'name', 'email']),
         ])->layout('layouts.dashboard.main');
+    }
+
+    private function authorizeAnnouncementAccess(): void
+    {
+        abort_unless(Auth::user()?->hasAnyRole(['admin', 'opd']), 403);
     }
 }

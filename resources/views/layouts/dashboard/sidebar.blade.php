@@ -130,7 +130,25 @@
              </li> --}}
          </ul>
 
-
+         @hasanyrole('admin|opd')
+         <ul class="space-y-2 font-medium">
+             <div class="flex items-center my-4">
+                 <div class="flex-grow border-t border-gray-300 dark:border-gray-700"></div>
+                 <span class="mx-3 text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                     Informasi
+                 </span>
+                 <div class="flex-grow border-t border-gray-300 dark:border-gray-700"></div>
+             </div>
+             <li>
+                 <a wire:navigate href="{{ route('dashboard.announcements.index') }}"
+                     class="flex items-center p-2 text-gray-900 rounded-lg dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700 group
+                     {{ request()->routeIs('dashboard.announcements.index') ? 'bg-gray-200 dark:bg-gray-600' : '' }}">
+                     <i class="fa-solid fa-bullhorn w-5 text-center"></i>
+                     <span class="ms-3">Pengumuman</span>
+                 </a>
+             </li>
+         </ul>
+         @endhasanyrole
 
          @role('admin')
          <ul class="space-y-2 font-medium">
@@ -154,8 +172,7 @@
 
                  <ul id="dropdown-settings" class="{{ request()->routeIs(
                      'dashboard.roles.*',
-                     'dashboard.users.index',
-                     'dashboard.announcements.index'
+                     'dashboard.users.index'
                   ) ? '' : 'hidden' }} py-2 space-y-2">
 
                      {{-- ROLE & PERMISSIONS --}}
@@ -172,8 +189,7 @@
 
                          <ul id="dropdown-role-permission" class="{{ request()->routeIs(
                               'dashboard.roles.*',
-                              'dashboard.users.index',
-                              'dashboard.announcements.index'
+                              'dashboard.users.index'
                         ) ? '' : 'hidden' }} py-2 space-y-2">
                              {{-- Roles --}}
                              <li>
@@ -186,17 +202,6 @@
                                      <span class="ml-2">Peran</span>
                                  </a>
                              </li>
-                             <li>
-                                 <a wire:navigate href="{{ route('dashboard.announcements.index') }}"
-                                     class="flex items-center w-full p-2 pl-16 rounded-lg transition
-                                       text-gray-900 dark:text-white
-                                       hover:bg-gray-100 dark:hover:bg-gray-700
-                                       {{ request()->routeIs('dashboard.announcements.index') ? 'bg-gray-200 dark:bg-gray-600' : '' }}">
-                                     <i class="fa-solid fa-bullhorn"></i>
-                                     <span class="ml-2">Informasi</span>
-                                 </a>
-                             </li>
-
                              {{-- Users Management --}}
                              <li>
                                  <a wire:navigate href="{{ route('dashboard.users.index') }}"

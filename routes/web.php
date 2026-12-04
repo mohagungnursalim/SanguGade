@@ -108,6 +108,9 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['auth'])->group(func
     Route::get('/pendapatan-pasar', PendapatanPasarIndex::class)->name('pendapatan-pasar');
     Route::get('/data-pedagang', DataPedagang::class)->name('data-pedagang');
     Route::get('/laporan-rekapitulasi/cetak', LaporanRekapitulasiController::class)->name('laporan-rekapitulasi.cetak');
+    Route::get('/announcements', AnnouncementManager::class)
+        ->middleware(['role:admin|opd'])
+        ->name('announcements.index');
 
         /**
          * SETTINGS (Hanya bisa diakses oleh role admin)
@@ -115,7 +118,6 @@ Route::prefix('dashboard')->name('dashboard.')->middleware(['auth'])->group(func
         Route::middleware(['role:admin'])->group(function () {
             Route::get('/roles', RoleIndex::class)->name('roles.index');
             Route::get('/users', UserIndex::class)->name('users.index');
-            Route::get('/announcements', AnnouncementManager::class)->name('announcements.index');
         });
 
     // ========= Profile ==========

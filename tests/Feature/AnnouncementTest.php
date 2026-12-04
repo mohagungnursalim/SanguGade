@@ -27,7 +27,10 @@ class AnnouncementTest extends TestCase
             ->test(AnnouncementManager::class)
             ->set('message', 'Tetap semangat! 😂')
             ->call('publish')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertDispatched('announcement-form-reset')
+            ->assertSet('audio', null)
+            ->assertSet('image', null);
 
         $this->assertDatabaseHas('announcements', [
             'user_id' => $admin->id,
@@ -134,7 +137,7 @@ class AnnouncementTest extends TestCase
             ->assertSee('Semangat di semua halaman!');
     }
 
-    public function test_only_admins_can_open_the_announcement_page(): void
+    public function test_admins_and_opd_can_open_the_announcement_page(): void
     {
         $user = User::factory()->create();
 
@@ -143,6 +146,15 @@ class AnnouncementTest extends TestCase
             ->assertForbidden();
 
         $this->actingAs($this->createAdmin())
+            ->get(route('dashboard.announcements.index'))
+            ->assertOk()
+            ->assertSee('Informasi & Pengumuman');
+
+        Role::create(['name' => 'opd', 'guard_name' => 'web']);
+        $opd = User::factory()->create();
+        $opd->assignRole('opd');
+
+        $this->actingAs($opd)
             ->get(route('dashboard.announcements.index'))
             ->assertOk()
             ->assertSee('Informasi & Pengumuman');
@@ -216,6 +228,29 @@ class AnnouncementTest extends TestCase
         }
 
         $this->assertDatabaseHas('announcements', ['id' => $announcement->id]);
+    }
+
+    public function test_opd_can_publish_and_delete_announcements(): void
+    {
+        Role::create(['name' => 'opd', 'guard_name' => 'web']);
+        $opd = User::factory()->create();
+        $opd->assignRole('opd');
+
+        Livewire::actingAs($opd)
+            ->test(AnnouncementManager::class)
+            ->set('message', 'Informasi dari OPD')
+            ->call('publish')
+            ->assertHasNoErrors();
+
+        $announcement = Announcement::firstOrFail();
+        $this->assertSame($opd->id, $announcement->user_id);
+
+        Livewire::actingAs($opd)
+            ->test(AnnouncementManager::class)
+            ->call('deleteAnnouncement', $announcement->id)
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseMissing('announcements', ['id' => $announcement->id]);
     }
 
     private function createAdmin(): User

@@ -1,6 +1,7 @@
 <div
     x-data="{ deleteModalOpen: false, announcementToDelete: { id: null, message: '' } }"
     x-on:keydown.escape.window="deleteModalOpen = false"
+    x-on:announcement-form-reset.window="$el.querySelector('#image').value = ''; $el.querySelector('#audio').value = ''"
     class="mx-auto max-w-4xl space-y-6">
     <div>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Informasi & Pengumuman</h1>
@@ -58,15 +59,84 @@
                 <div wire:loading wire:target="image" class="mt-1 text-sm text-gray-500">Mengunggah gambar...</div>
             </div>
 
-            <div>
+            <div x-data="{ audioMode: 'upload' }">
                 <label for="audio" class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                     Suara himbauan / audio (opsional)
                 </label>
-                <input id="audio" type="file" wire:model="audio" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,.mp3,.wav,.ogg,.m4a"
-                    class="block w-full cursor-pointer rounded-lg border border-gray-300 bg-gray-50 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300">
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">MP3, WAV, OGG, atau M4A; maksimal 10 MB.</p>
-                @error('audio') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-                <div wire:loading wire:target="audio" class="mt-1 text-sm text-gray-500">Mengunggah audio...</div>
+                <div class="mb-3 flex items-center justify-between gap-3 rounded-lg bg-gray-100 p-3 dark:bg-gray-700">
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-200"
+                        :class="audioMode === 'upload' ? 'text-green-700 dark:text-green-400' : ''">
+                        Unggah file
+                    </span>
+                    <button type="button" role="switch" aria-label="Pilih mode rekam audio"
+                        x-bind:aria-checked="(audioMode === 'record').toString()"
+                        x-on:click="audioMode = audioMode === 'upload' ? 'record' : 'upload'"
+                        class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-4 focus:ring-green-300 dark:focus:ring-green-900"
+                        :class="audioMode === 'record' ? 'bg-green-700' : 'bg-gray-400'"
+                        title="Alihkan mode unggah atau rekam">
+                        <span class="sr-only">Alihkan antara unggah audio dan rekam langsung</span>
+                        <span aria-hidden="true"
+                            class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform"
+                            :class="audioMode === 'record' ? 'translate-x-6' : 'translate-x-1'"></span>
+                    </button>
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-200"
+                        :class="audioMode === 'record' ? 'text-green-700 dark:text-green-400' : ''">
+                        Rekam suara
+                    </span>
+                </div>
+
+                <div x-show="audioMode === 'upload'">
+                    <input id="audio" type="file" wire:model="audio" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/webm,.mp3,.wav,.ogg,.m4a,.webm"
+                        class="block w-full cursor-pointer rounded-lg border border-gray-300 bg-gray-50 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">MP3, WAV, OGG, M4A, atau WEBM; maksimal 10 MB.</p>
+                    @error('audio') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
+                    <div wire:loading wire:target="audio" class="mt-1 text-sm text-gray-500">Mengunggah audio...</div>
+                </div>
+
+                <div x-data="announcementRecorder($wire)"
+                    x-on:announcement-form-reset.window="clearPreview()"
+                    x-show="audioMode === 'record'"
+                    class="rounded-lg border border-gray-200 p-4 dark:border-gray-600">
+                    <p class="text-sm font-medium text-gray-900 dark:text-white">Rekam suara langsung</p>
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        Izinkan akses mikrofon saat diminta. Durasi rekaman maksimal mengikuti batas unggah 10 MB.
+                    </p>
+
+                    <div class="mt-3 flex flex-wrap items-center gap-3">
+                        <button type="button" x-show="state === 'idle'" x-on:click="start()"
+                            class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">
+                            <i class="fa-solid fa-microphone" aria-hidden="true"></i>
+                            Mulai Rekam
+                        </button>
+                        <button type="button" x-cloak x-show="state === 'recording'" x-on:click="stop()"
+                            class="inline-flex items-center gap-2 rounded-lg bg-gray-800 px-4 py-2 text-sm font-medium text-white hover:bg-gray-900 dark:bg-gray-600 dark:hover:bg-gray-500">
+                            <i class="fa-solid fa-stop" aria-hidden="true"></i>
+                            Selesai Rekam
+                        </button>
+                        <span x-cloak x-show="state === 'recording'" class="inline-flex items-center gap-2 text-sm font-medium text-red-600 dark:text-red-400">
+                            <span class="h-2.5 w-2.5 animate-pulse rounded-full bg-red-600"></span>
+                            Sedang merekam...
+                        </span>
+                        <span x-cloak x-show="state === 'uploading'" class="text-sm text-gray-600 dark:text-gray-300">
+                            Mengunggah hasil rekaman...
+                        </span>
+                    </div>
+
+                    <div x-cloak x-show="previewUrl" class="mt-4 rounded-lg bg-gray-50 p-3 dark:bg-gray-700/50">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-sm font-medium text-gray-800 dark:text-gray-100">
+                                Hasil rekaman: <span x-text="previewName"></span>
+                            </p>
+                            <span x-show="uploaded" class="inline-flex items-center gap-1 text-xs font-medium text-green-700 dark:text-green-400">
+                                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                                Siap dilampirkan
+                            </span>
+                        </div>
+                        <audio x-bind:src="previewUrl" controls preload="metadata" class="mt-2 w-full"></audio>
+                    </div>
+
+                    <p x-cloak x-show="error" x-text="error" role="alert" class="mt-3 text-sm text-red-600 dark:text-red-400"></p>
+                </div>
             </div>
         </div>
 
