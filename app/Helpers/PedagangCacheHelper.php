@@ -3,6 +3,7 @@
 namespace App\Helpers;
 
 use App\Models\Pedagang;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -25,6 +26,14 @@ class PedagangCacheHelper
     {
         Cache::add(self::$baseKey . '_version', 1, self::$ttl);
         Cache::increment(self::$baseKey . '_version');
+    }
+
+    public static function getLastUpdated(): ?Carbon
+    {
+        return Cache::remember(self::vKey('last_updated'), self::$ttl, function () {
+            $latest = Pedagang::withTrashed()->latest('updated_at')->value('updated_at');
+            return $latest ? Carbon::parse($latest) : null;
+        });
     }
 
     public static function getAll(?int $pasarId = null): Collection
@@ -184,4 +193,3 @@ class PedagangCacheHelper
         self::invalidate();
     }
 }
-

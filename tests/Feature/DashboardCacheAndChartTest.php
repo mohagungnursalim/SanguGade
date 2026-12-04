@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Helpers\PasarsCacheHelper;
+use App\Helpers\PedagangCacheHelper;
 use App\Helpers\PendapatanCacheHelper;
 use App\Livewire\Dashboard\Dashboard;
 use App\Models\Pasar;
@@ -11,6 +12,7 @@ use App\Models\Pedagang;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -227,6 +229,26 @@ class DashboardCacheAndChartTest extends TestCase
             ->assertDontSee('280 Orang')
             ->set('pasarId', (string) $this->pasarA->id)
             ->assertSee('2 Orang');
+    }
+
+    public function test_dashboard_last_updated_includes_pedagang_updates(): void
+    {
+        $pedagang = Pedagang::create([
+            'nama' => 'Pedagang Terbaru',
+            'jenis_usaha' => 'Sayur',
+            'jenis_sarana' => 'Kios',
+            'pasar_id' => $this->pasarA->id,
+        ]);
+        $latestUpdate = now()->addMinute()->setMicrosecond(0);
+        DB::table('pedagangs')
+            ->where('id', $pedagang->id)
+            ->update(['updated_at' => $latestUpdate]);
+
+        PedagangCacheHelper::refreshAll();
+
+        Livewire::actingAs($this->adminUser)
+            ->test(Dashboard::class)
+            ->assertViewHas('lastUpdated', fn ($lastUpdated) => $lastUpdated->equalTo($latestUpdate));
     }
 
     public function test_dashboard_livewire_component_updates_timeframe(): void

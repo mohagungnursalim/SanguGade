@@ -199,16 +199,15 @@ class Dashboard extends Component
         $chartData = $this->getChartData();
         $allChartsData = $this->getAllChartsData($activePasarId);
 
-        // Ambil timestamp update terakhir dari database (pendapatan atau pasar)
+        // Ambil timestamp update terakhir dari data dashboard
         $latestPendapatanUpdate = PendapatanCacheHelper::getLastUpdated();
         $latestPasarUpdate = PasarsCacheHelper::getLastUpdated();
-
-        $lastUpdated = null;
-        if ($latestPendapatanUpdate && $latestPasarUpdate) {
-            $lastUpdated = $latestPendapatanUpdate->gt($latestPasarUpdate) ? $latestPendapatanUpdate : $latestPasarUpdate;
-        } else {
-            $lastUpdated = $latestPendapatanUpdate ?: ($latestPasarUpdate ?: now());
-        }
+        $latestPedagangUpdate = PedagangCacheHelper::getLastUpdated();
+        $lastUpdated = collect([
+            $latestPendapatanUpdate,
+            $latestPasarUpdate,
+            $latestPedagangUpdate,
+        ])->filter()->sortByDesc(fn ($updatedAt) => $updatedAt->getTimestamp())->first() ?? now();
 
         return view('livewire.dashboard.dashboard', [
             'pasars'            => $allPasars,
