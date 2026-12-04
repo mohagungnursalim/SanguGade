@@ -94,7 +94,7 @@
             </span>
             <input
                 type="text"
-                wire:model.live.debounce.300ms="search"
+                wire:model.live.debounce.500ms="search"
                 placeholder="Cari berdasarkan nama, NIK, nama tempat, jenis sarana, jenis usaha..."
                 class="w-full pl-9 pr-4 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-gray-900 dark:text-white"
             >
@@ -105,7 +105,7 @@
             <div class="flex items-center gap-2 w-full sm:w-auto">
                 <label class="text-xs text-gray-500 dark:text-gray-400 font-medium whitespace-nowrap">Tampilkan:</label>
                 <select
-                    wire:model.live="perPage"
+                    wire:model.live.debounce.500ms="perPage"
                     class="py-2 px-3 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-gray-900 dark:text-white font-medium"
                 >
                     <option value="10">10 Data</option>
@@ -120,7 +120,7 @@
             @if(auth()->user()->hasRole('admin|opd'))
             <div class="w-full sm:w-56">
                 <select
-                    wire:model.live="selectedPasarId"
+                    wire:model.live.debounce.500ms="selectedPasarId"
                     class="w-full py-2 px-3 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-gray-900 dark:text-white"
                 >
                     <option value="">Semua Lokasi Pasar</option>
@@ -174,7 +174,7 @@
                         <th class="px-3 py-3 w-8 text-center">
                             <input
                                 type="checkbox"
-                                wire:model.live="selectAll"
+                                wire:model.live.debounce.500ms="selectAll"
                                 class="rounded border-gray-300 dark:border-gray-600 text-blue-600 shadow-xs focus:ring-blue-500 cursor-pointer"
                                 title="Pilih Semua di Halaman Ini"
                             >
@@ -204,7 +204,7 @@
                         <td class="px-3 py-3 text-center">
                             <input
                                 type="checkbox"
-                                wire:model.live="selectedPedagangs"
+                                wire:model.live.debounce.500ms="selectedPedagangs"
                                 value="{{ (string)$item->id }}"
                                 class="rounded border-gray-300 dark:border-gray-600 text-blue-600 shadow-xs focus:ring-blue-500 cursor-pointer"
                             >
@@ -488,7 +488,7 @@
                             <input
                                 type="number"
                                 step="0.01"
-                                wire:model.live.debounce.300ms="ukuran"
+                                wire:model.live.debounce.500ms="ukuran"
                                 wire:change="calculateTarifBulanan"
                                 placeholder="Contoh: 6.00"
                                 class="w-full px-3 py-1.5 text-xs bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500"
@@ -501,7 +501,7 @@
                             <input
                                 type="number"
                                 step="100"
-                                wire:model.live.debounce.300ms="tarif_per_meter"
+                                wire:model.live.debounce.500ms="tarif_per_meter"
                                 wire:change="calculateTarifBulanan"
                                 placeholder="Contoh: 25000"
                                 class="w-full px-3 py-1.5 text-xs bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500"
