@@ -42,8 +42,8 @@ class PedagangImport implements
 
         // Hitung auto jika total tarif bulanan tidak diisi
         $ukuran = (float)str_replace(',', '.', $row['ukuran'] ?? 0);
-        $tarifMeter = (float)str_replace(',', '.', $row['tarif_per_meter_m2'] ?? $row['tarif_per_meter'] ?? 0);
-        $tarifBulanan = (float)str_replace(',', '.', $row['total_tarif_bulanan_rp'] ?? $row['tarif_bulanan'] ?? 0);
+        $tarifMeter = (float)str_replace(',', '.', $row['tarif_per_meter_m2'] ?? $row['tarif_per_meter'] ?? $row['tarif_m2'] ?? 0);
+        $tarifBulanan = (float)str_replace(',', '.', $row['total_tarif_bulanan_rp'] ?? $row['tarif_bulanan'] ?? $row['total_tarif_bln'] ?? 0);
         if ($tarifBulanan <= 0 && $ukuran > 0 && $tarifMeter > 0) {
             $tarifBulanan = $ukuran * $tarifMeter;
         }
@@ -71,7 +71,7 @@ class PedagangImport implements
             'jenis_usaha'     => trim($row['jenis_usaha'] ?? 'Sembako'),
             'latitude'        => $lat,
             'longitude'       => $lng,
-            'alamat_usaha'    => trim($row['alamat_usaha'] ?? '') ?: null,
+            'alamat_usaha'    => trim($row['alamat_usaha'] ?? $row['lokasi_usaha'] ?? '') ?: null,
             'keterangan'      => trim($row['keterangan'] ?? $row['catatan'] ?? '') ?: null,
             'pasar_id'        => $targetPasarId,
         ]);
