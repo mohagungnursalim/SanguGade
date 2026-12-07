@@ -50,6 +50,20 @@ class PedagangCacheHelper
         });
     }
 
+    public static function getTrashed(?int $pasarId = null): Collection
+    {
+        $suffix = 'trashed_' . ($pasarId ?? 'all');
+        $key = self::vKey($suffix);
+
+        return Cache::remember($key, self::$ttl, function () use ($pasarId) {
+            $query = Pedagang::onlyTrashed()->with('pasar:id,nama_pasar')->latest('deleted_at');
+            if ($pasarId !== null) {
+                $query->where('pasar_id', $pasarId);
+            }
+            return $query->get();
+        });
+    }
+
     /**
      * Ambil data statistik komposisi jenis usaha pedagang (cached)
      *
