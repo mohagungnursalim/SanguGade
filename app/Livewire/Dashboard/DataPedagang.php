@@ -20,6 +20,7 @@ class DataPedagang extends Component
     public ?int $selectedPasarId = null;
     public string $search = '';
     public string $perPage = '10'; // '10', '20', '50', '100', 'all'
+    public bool $showTrashed = false;
     public array $selectedPedagangs = [];
     public bool $selectAll = false;
 
@@ -103,6 +104,11 @@ class DataPedagang extends Component
         $this->resetPageSelection();
     }
 
+    public function updatedShowTrashed(): void
+    {
+        $this->resetPageSelection();
+    }
+
     public function loadMore(): void
     {
         if ($this->perPage === 'all') {
@@ -143,7 +149,9 @@ class DataPedagang extends Component
             ? $user->pasar_id
             : $this->selectedPasarId;
 
-        $allPedagangs = PedagangCacheHelper::getAll($targetPasarId);
+        $allPedagangs = $this->showTrashed
+            ? PedagangCacheHelper::getTrashed($targetPasarId)
+            : PedagangCacheHelper::getAll($targetPasarId);
 
         if (!$this->search) {
             return $allPedagangs;
@@ -185,7 +193,9 @@ class DataPedagang extends Component
             return;
         }
 
-        $query = Pedagang::whereIn('id', $this->selectedPedagangs);
+        $query = $this->showTrashed
+            ? Pedagang::onlyTrashed()->whereIn('id', $this->selectedPedagangs)
+            : Pedagang::whereIn('id', $this->selectedPedagangs);
 
         // Operator hanya boleh menghapus pedagang di pasarnya sendiri
         if (!$user->hasRole('admin') && $user->pasar_id) {
@@ -193,13 +203,74 @@ class DataPedagang extends Component
         }
 
         $count = $query->count();
-        $query->delete();
+        if ($this->showTrashed) {
+            $query->forceDelete();
+        } else {
+            $query->delete();
+        }
 
         PedagangCacheHelper::refreshAll();
 
         $this->resetPageSelection();
         $this->dispatch('bulk-deleted');
-        $this->dispatch('notify', type: 'success', message: "Berhasil menghapus {$count} data pedagang!");
+        $message = $this->showTrashed
+            ? "Berhasil menghapus permanen {$count} data pedagang!"
+            : "Berhasil menghapus {$count} data pedagang!";
+        $this->dispatch('notify', type: 'success', message: $message);
+    }
+
+    public function bulkRestore(): void
+    {
+        $user = auth()->user();
+        abort_if(!$user->can('update') && !$user->can('delete'), 403, 'Tidak memiliki izin memulihkan data.');
+
+        if (empty($this->selectedPedagangs)) {
+            $this->dispatch('notify', type: 'error', message: 'Pilih pedagang yang ingin dipulihkan terlebih dahulu.');
+            return;
+        }
+
+        $query = Pedagang::onlyTrashed()->whereIn('id', $this->selectedPedagangs);
+
+        if (!$user->hasRole('admin') && $user->pasar_id) {
+            $query->where('pasar_id', $user->pasar_id);
+        }
+
+        $count = $query->count();
+        $query->restore();
+
+        PedagangCacheHelper::refreshAll();
+
+        $this->resetPageSelection();
+        $this->dispatch('notify', type: 'success', message: "Berhasil memulihkan {$count} data pedagang!");
+    }
+
+    public function restoreAll(): void
+    {
+        $user = auth()->user();
+        abort_if(!$user->can('update') && !$user->can('delete'), 403, 'Tidak memiliki izin memulihkan data.');
+
+        $targetPasarId = (!$user->hasRole('admin') && $user->pasar_id)
+            ? $user->pasar_id
+            : $this->selectedPasarId;
+
+        $query = Pedagang::onlyTrashed();
+        if ($targetPasarId !== null) {
+            $query->where('pasar_id', $targetPasarId);
+        }
+
+        $count = $query->count();
+        if ($count === 0) {
+            $this->dispatch('notify', type: 'error', message: 'Tidak ada data terhapus untuk dipulihkan.');
+            return;
+        }
+
+        $query->restore();
+
+        PedagangCacheHelper::refreshAll();
+
+        $this->resetPageSelection();
+        $this->dispatch('all-restored');
+        $this->dispatch('notify', type: 'success', message: "Berhasil memulihkan semua ({$count}) data pedagang!");
     }
 
     public function calculateTarifBulanan(): void
@@ -264,15 +335,24 @@ class DataPedagang extends Component
         abort_if(!$user->can('delete'), 403, 'Tidak memiliki izin hapus.');
 
         if ($this->deleteId) {
-            $pedagang = Pedagang::findOrFail($this->deleteId);
+            $pedagang = $this->showTrashed
+                ? Pedagang::onlyTrashed()->findOrFail($this->deleteId)
+                : Pedagang::findOrFail($this->deleteId);
             if (!$user->hasRole('admin') && $user->pasar_id) {
                 abort_if($user->pasar_id !== $pedagang->pasar_id, 403, 'Hanya dapat menghapus pedagang di pasar Anda.');
             }
-            $pedagang->delete();
+            if ($this->showTrashed) {
+                $pedagang->forceDelete();
+            } else {
+                $pedagang->delete();
+            }
             PedagangCacheHelper::refreshAll();
 
             $this->dispatch('pedagang-deleted');
-            $this->dispatch('notify', type: 'success', message: 'Data pedagang berhasil dihapus!');
+            $message = $this->showTrashed
+                ? 'Data pedagang berhasil dihapus permanen!'
+                : 'Data pedagang berhasil dihapus!';
+            $this->dispatch('notify', type: 'success', message: $message);
         }
 
         $this->reset(['deleteId', 'deleteName']);

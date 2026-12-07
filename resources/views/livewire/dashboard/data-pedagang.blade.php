@@ -5,6 +5,7 @@
     @pedagang-saved.window="closeModal()"
     @pedagang-deleted.window="closeDeleteModal()"
     @bulk-deleted.window="closeBulkDeleteModal()"
+    @all-restored.window="closeRestoreAllModal()"
     @excel-imported.window="closeImportModal()"
     @notify.window="showNotify($event.detail)"
 >
@@ -130,6 +131,29 @@
                 </select>
             </div>
             @endif
+
+            {{-- Toggle Data Aktif / Data Terhapus (Soft Delete) --}}
+            <div class="flex items-center gap-2">
+                <button
+                    type="button"
+                    wire:click="$toggle('showTrashed')"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border transition {{ $showTrashed ? 'bg-red-50 text-red-700 border-red-300 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800' : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600 dark:hover:bg-gray-600' }}"
+                    title="Tampilkan data yang telah dihapus (soft delete)">
+                    <i class="fas {{ $showTrashed ? 'fa-trash-restore' : 'fa-trash' }}"></i>
+                    <span>{{ $showTrashed ? 'Tampilkan Data Aktif' : 'Lihat Sampah' }}</span>
+                </button>
+
+                @if($showTrashed && $totalFiltered > 0 && (auth()->user()->can('update') || auth()->user()->can('delete')))
+                <button
+                    type="button"
+                    @click="openRestoreAllModal()"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition"
+                >
+                    <i class="fas fa-undo text-xs"></i>
+                    <span>Pulihkan Semua</span>
+                </button>
+                @endif
+            </div>
         </div>
     </div>
 
@@ -151,13 +175,26 @@
             >
                 Batalkan Pilihan
             </button>
+            @if($showTrashed && (auth()->user()->can('update') || auth()->user()->can('delete')))
+            <button
+                type="button"
+                wire:click="bulkRestore"
+                wire:loading.attr="disabled"
+                wire:target="bulkRestore"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition disabled:opacity-50"
+            >
+                <i class="fas fa-undo text-xs"></i>
+                <span wire:loading.remove wire:target="bulkRestore">Pulihkan Terpilih ({{ count($selectedPedagangs) }})</span>
+                <span wire:loading wire:target="bulkRestore">Memulihkan...</span>
+            </button>
+            @endif
             @can('delete')
             <button
                 type="button"
                 @click="openBulkDeleteModal()"
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg shadow-sm transition"
             >
-                <i class="fas fa-trash-alt text-xs"></i> Hapus Terpilih ({{ count($selectedPedagangs) }})
+                <i class="fas fa-trash-alt text-xs"></i> {{ $showTrashed ? 'Hapus Permanen Terpilih' : 'Hapus Terpilih' }} ({{ count($selectedPedagangs) }})
             </button>
             @endcan
         </div>
@@ -272,18 +309,21 @@
                         <td class="px-3 py-3 text-center whitespace-nowrap">
                             <div class="flex items-center justify-center gap-1">
                                 {{-- Tombol Edit via Alpine (Zero roundtrip) --}}
-                                @can('update')
-                                    @if(auth()->user()->hasRole('admin') || auth()->user()->pasar_id === $item->pasar_id)
-                                    <button
-                                        type="button"
-                                        @click="openEditModal(@js($item))"
-                                        class="p-1.5 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 rounded hover:bg-blue-50 dark:hover:bg-blue-900/30 transition"
-                                        title="Edit Pedagang"
-                                    >
-                                        <i class="fas fa-edit"></i>
-                                    </button>
-                                    @endif
-                                @endcan
+                                {{-- Tombol Edit via Alpine (Hanya untuk data aktif) --}}
+                                @if(!$showTrashed)
+                                    @can('update')
+                                        @if(auth()->user()->hasRole('admin') || auth()->user()->pasar_id === $item->pasar_id)
+                                        <button
+                                            type="button"
+                                            @click="openEditModal(@js($item))"
+                                            class="p-1.5 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 rounded hover:bg-blue-50 dark:hover:bg-blue-900/30 transition"
+                                            title="Edit Pedagang"
+                                        >
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        @endif
+                                    @endcan
+                                @endif
 
                                 {{-- Tombol Hapus via Alpine confirmation --}}
                                 @can('delete')
@@ -292,7 +332,7 @@
                                         type="button"
                                         @click="openDeleteModal(@js($item))"
                                         class="p-1.5 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 rounded hover:bg-red-50 dark:hover:bg-red-900/30 transition"
-                                        title="Hapus Pedagang"
+                                        title="{{ $showTrashed ? 'Hapus Permanen' : 'Hapus Pedagang' }}"
                                     >
                                         <i class="fas fa-trash"></i>
                                     </button>
@@ -737,7 +777,7 @@
                 </div>
                 <h3 class="text-base font-bold text-gray-900 dark:text-white mb-1">Hapus Data Pedagang?</h3>
                 <p class="text-xs text-gray-500 dark:text-gray-400 mb-6">
-                    Apakah Anda yakin ingin menghapus pedagang <span class="font-bold text-gray-900 dark:text-white" x-text="targetPedagang?.nama"></span>? Data yang dihapus tidak dapat dipulihkan.
+                    Apakah Anda yakin ingin {{ $showTrashed ? 'menghapus permanen' : 'menghapus' }} pedagang <span class="font-bold text-gray-900 dark:text-white" x-text="targetPedagang?.nama"></span>? {{ $showTrashed ? 'Data akan dihapus secara permanen dari database dan tidak dapat dipulihkan.' : 'Data yang dihapus akan dipindahkan ke sampah.' }}
                 </p>
 
                 <div class="flex items-center justify-center gap-3">
@@ -755,7 +795,7 @@
                         wire:loading.attr="disabled"
                         class="px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg transition disabled:opacity-50"
                     >
-                        <span wire:loading.remove wire:target="delete">Ya, Hapus</span>
+                        <span wire:loading.remove wire:target="delete">{{ $showTrashed ? 'Ya, Hapus Permanen' : 'Ya, Hapus' }}</span>
                         <span wire:loading wire:target="delete"><i class="fas fa-spinner fa-spin mr-1"></i> Menghapus...</span>
                     </button>
                 </div>
@@ -789,7 +829,7 @@
                 </div>
                 <h3 class="text-base font-bold text-gray-900 dark:text-white mb-1">Hapus Massal Pedagang?</h3>
                 <p class="text-xs text-gray-500 dark:text-gray-400 mb-6">
-                    Apakah Anda yakin ingin menghapus <span class="font-bold text-red-600 dark:text-red-400">{{ count($selectedPedagangs) }} pedagang</span> yang dipilih? Tindakan ini tidak dapat dibatalkan.
+                    Apakah Anda yakin ingin {{ $showTrashed ? 'menghapus permanen' : 'menghapus' }} <span class="font-bold text-red-600 dark:text-red-400">{{ count($selectedPedagangs) }} pedagang</span> yang dipilih? {{ $showTrashed ? 'Data akan dihapus secara permanen dan tidak dapat dibatalkan.' : 'Tindakan ini tidak dapat dibatalkan.' }}
                 </p>
 
                 <div class="flex items-center justify-center gap-3">
@@ -814,6 +854,61 @@
             </div>
         </div>
     </div>
+
+    {{-- Modal Konfirmasi Pulihkan Semua (AlpineJS) --}}
+    <div
+        x-show="restoreAllModalOpen"
+        x-cloak
+        class="fixed inset-0 z-50 overflow-y-auto"
+        aria-modal="true"
+    >
+        <div
+            x-show="restoreAllModalOpen"
+            x-transition:enter="ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            class="fixed inset-0 bg-gray-900/60 backdrop-blur-xs"
+            @click="closeRestoreAllModal()"
+        ></div>
+
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div
+                class="relative w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 p-6 text-center transform transition-all"
+                @click.stop
+            >
+                <div class="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-4 text-xl">
+                    <i class="fas fa-undo"></i>
+                </div>
+                <h3 class="text-base font-bold text-gray-900 dark:text-white mb-1">Pulihkan Semua Pedagang?</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mb-6">
+                    Apakah Anda yakin ingin memulihkan semua <span class="font-bold text-emerald-600 dark:text-emerald-400">{{ $totalFiltered }} data pedagang</span> yang terhapus? Data akan dikembalikan ke daftar pedagang aktif.
+                </p>
+
+                <div class="flex items-center justify-center gap-3">
+                    <button
+                        type="button"
+                        @click="closeRestoreAllModal()"
+                        class="px-4 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 transition"
+                    >
+                        Batal
+                    </button>
+                    <button
+                        type="button"
+                        wire:click="restoreAll"
+                        wire:target="restoreAll"
+                        wire:loading.attr="disabled"
+                        class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition disabled:opacity-50"
+                    >
+                        <span wire:loading.remove wire:target="restoreAll">Ya, Pulihkan Semua</span>
+                        <span wire:loading wire:target="restoreAll"><i class="fas fa-spinner fa-spin mr-1"></i> Memulihkan...</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 @push('scripts')
@@ -830,6 +925,7 @@ function pedagangManager() {
         modalOpen: false,
         deleteModalOpen: false,
         bulkDeleteModalOpen: false,
+        restoreAllModalOpen: false,
         importModalOpen: false,
         mode: 'create', // 'create' | 'edit'
         targetPedagang: null,
@@ -903,6 +999,16 @@ function pedagangManager() {
 
         closeBulkDeleteModal() {
             this.bulkDeleteModalOpen = false;
+            document.body.classList.remove('overflow-hidden');
+        },
+
+        openRestoreAllModal() {
+            this.restoreAllModalOpen = true;
+            document.body.classList.add('overflow-hidden');
+        },
+
+        closeRestoreAllModal() {
+            this.restoreAllModalOpen = false;
             document.body.classList.remove('overflow-hidden');
         },
 
