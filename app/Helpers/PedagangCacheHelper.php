@@ -42,7 +42,7 @@ class PedagangCacheHelper
         $key = self::vKey($suffix);
 
         return Cache::remember($key, self::$ttl, function () use ($pasarId) {
-            $query = Pedagang::with('pasar:id,nama_pasar')->latest('id');
+            $query = Pedagang::with('pasar:id,nama_pasar')->orderBy('id');
             if ($pasarId !== null) {
                 $query->where('pasar_id', $pasarId);
             }
