@@ -552,7 +552,7 @@
             <div x-show="mode === 'create'">
                 <form
                     wire:submit.prevent="store"
-                    x-data="{ uploadProgress: 0, isUploading: false, selectedImagePreview: null }"
+                    x-data="{ uploadProgress: 0, isUploading: false, selectedImagePreview: null, originalSizeLabel: '', compressedSizeLabel: '' }"
                     x-effect="if (!modalOpen && selectedImagePreview) { URL.revokeObjectURL(selectedImagePreview); selectedImagePreview = null }"
                     x-on:livewire-upload-start="isUploading = true; uploadProgress = 0"
                     x-on:livewire-upload-progress="uploadProgress = $event.detail.progress"
@@ -806,37 +806,51 @@
                                         x-ref="buktiSsrdInput"
                                         class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                                         x-on:change="
-                                            const file = $event.target.files[0];
-                                            const input = $event.target;
-                                            if (!file) return;
+                                            (async () => {
+                                                const file = $event.target.files[0];
+                                                const input = $event.target;
+                                                if (!file) return;
 
-                                            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-                                            if (!allowedTypes.includes(file.type)) {
-                                                $event.target.value = '';
-                                                $dispatch('notify', { type: 'error', message: 'File harus berupa gambar JPG, PNG, atau WEBP.' });
-                                                return;
-                                            }
-                                            if (file.size > 5 * 1024 * 1024) {
-                                                $event.target.value = '';
-                                                $dispatch('notify', { type: 'error', message: 'Ukuran gambar maksimal 5 MB.' });
-                                                return;
-                                            }
+                                                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                                                if (!allowedTypes.includes(file.type)) {
+                                                    input.value = '';
+                                                    $dispatch('notify', { type: 'error', message: 'File harus berupa gambar JPG, PNG, atau WEBP.' });
+                                                    return;
+                                                }
+                                                if (file.size > 5 * 1024 * 1024) {
+                                                    input.value = '';
+                                                    $dispatch('notify', { type: 'error', message: 'Ukuran gambar maksimal 5 MB.' });
+                                                    return;
+                                                }
 
-                                            if (selectedImagePreview) URL.revokeObjectURL(selectedImagePreview);
-                                            selectedImagePreview = URL.createObjectURL(file);
-                                            isUploading = true;
-                                            uploadProgress = 0;
-                                            $wire.upload('bukti_ssrd', file, () => {
-                                                isUploading = false;
-                                                input.value = '';
-                                            }, () => {
-                                                isUploading = false;
+                                                isUploading = true;
                                                 uploadProgress = 0;
-                                                input.value = '';
-                                                $dispatch('notify', { type: 'error', message: 'Gagal mengunggah bukti SSRD.' });
-                                            }, (event) => {
-                                                uploadProgress = event.detail.progress;
-                                            });
+
+                                                try {
+                                                    originalSizeLabel = formatFileSize(file.size);
+                                                    const compressedFile = await compressImageWithCanvas(file);
+                                                    compressedSizeLabel = formatFileSize(compressedFile.size);
+                                                    if (selectedImagePreview) URL.revokeObjectURL(selectedImagePreview);
+                                                    selectedImagePreview = URL.createObjectURL(compressedFile);
+
+                                                    $wire.upload('bukti_ssrd', compressedFile, () => {
+                                                        isUploading = false;
+                                                        input.value = '';
+                                                    }, () => {
+                                                        isUploading = false;
+                                                        uploadProgress = 0;
+                                                        input.value = '';
+                                                        $dispatch('notify', { type: 'error', message: 'Gagal mengunggah bukti SSRD.' });
+                                                    }, (event) => {
+                                                        uploadProgress = event.detail.progress;
+                                                    });
+                                                } catch (e) {
+                                                    isUploading = false;
+                                                    uploadProgress = 0;
+                                                    input.value = '';
+                                                    $dispatch('notify', { type: 'error', message: 'Gagal memproses kompresi gambar.' });
+                                                }
+                                            })()
                                         "
                                     />
                                     <div x-show="!isUploading">
@@ -858,15 +872,21 @@
                                 </div>
                                 <div x-show="selectedImagePreview" x-cloak class="mt-3 flex items-center gap-3">
                                     <img :src="selectedImagePreview" alt="Preview foto terpilih" class="w-24 h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
-                                    <button
-                                        type="button"
-                                        wire:click="removeBuktiSsrd"
-                                        @click="URL.revokeObjectURL(selectedImagePreview); selectedImagePreview = null; $refs.buktiSsrdInput.value = ''"
-                                        :disabled="isUploading"
-                                        class="text-xs text-red-500 hover:text-red-700 disabled:opacity-50 flex items-center gap-1"
-                                    >
-                                        <i class="fas fa-trash"></i> Hapus foto
-                                    </button>
+                                    <div class="space-y-1">
+                                        <div x-show="originalSizeLabel" class="text-[11px] text-gray-600 dark:text-gray-300 space-y-0.5">
+                                            <div>Asli: <span class="font-semibold" x-text="originalSizeLabel"></span></div>
+                                            <div>Kompres: <span class="font-semibold text-emerald-600 dark:text-emerald-400" x-text="compressedSizeLabel"></span></div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            wire:click="removeBuktiSsrd"
+                                            @click="URL.revokeObjectURL(selectedImagePreview); selectedImagePreview = null; originalSizeLabel = ''; compressedSizeLabel = ''; $refs.buktiSsrdInput.value = ''"
+                                            :disabled="isUploading"
+                                            class="text-xs text-red-500 hover:text-red-700 disabled:opacity-50 flex items-center gap-1"
+                                        >
+                                            <i class="fas fa-trash"></i> Hapus foto
+                                        </button>
+                                    </div>
                                 </div>
                                 @if ($bukti_ssrd)
                                     <div x-show="!selectedImagePreview" class="mt-3 flex items-center gap-3">
@@ -947,7 +967,7 @@
             <div x-show="mode === 'edit'">
                 <form
                     wire:submit.prevent="update"
-                    x-data="{ uploadProgress: 0, isUploading: false, selectedImagePreview: null }"
+                    x-data="{ uploadProgress: 0, isUploading: false, selectedImagePreview: null, originalSizeLabel: '', compressedSizeLabel: '' }"
                     x-effect="if (!modalOpen && selectedImagePreview) { URL.revokeObjectURL(selectedImagePreview); selectedImagePreview = null }"
                     x-on:livewire-upload-start="isUploading = true; uploadProgress = 0"
                     x-on:livewire-upload-progress="uploadProgress = $event.detail.progress"
@@ -1195,37 +1215,51 @@
                                         x-ref="editBuktiSsrdInput"
                                         class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                                         x-on:change="
-                                            const file = $event.target.files[0];
-                                            const input = $event.target;
-                                            if (!file) return;
+                                            (async () => {
+                                                const file = $event.target.files[0];
+                                                const input = $event.target;
+                                                if (!file) return;
 
-                                            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-                                            if (!allowedTypes.includes(file.type)) {
-                                                $event.target.value = '';
-                                                $dispatch('notify', { type: 'error', message: 'File harus berupa gambar JPG, PNG, atau WEBP.' });
-                                                return;
-                                            }
-                                            if (file.size > 5 * 1024 * 1024) {
-                                                $event.target.value = '';
-                                                $dispatch('notify', { type: 'error', message: 'Ukuran gambar maksimal 5 MB.' });
-                                                return;
-                                            }
+                                                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                                                if (!allowedTypes.includes(file.type)) {
+                                                    input.value = '';
+                                                    $dispatch('notify', { type: 'error', message: 'File harus berupa gambar JPG, PNG, atau WEBP.' });
+                                                    return;
+                                                }
+                                                if (file.size > 5 * 1024 * 1024) {
+                                                    input.value = '';
+                                                    $dispatch('notify', { type: 'error', message: 'Ukuran gambar maksimal 5 MB.' });
+                                                    return;
+                                                }
 
-                                            if (selectedImagePreview) URL.revokeObjectURL(selectedImagePreview);
-                                            selectedImagePreview = URL.createObjectURL(file);
-                                            isUploading = true;
-                                            uploadProgress = 0;
-                                            $wire.upload('edit_bukti_ssrd', file, () => {
-                                                isUploading = false;
-                                                input.value = '';
-                                            }, () => {
-                                                isUploading = false;
+                                                isUploading = true;
                                                 uploadProgress = 0;
-                                                input.value = '';
-                                                $dispatch('notify', { type: 'error', message: 'Gagal mengunggah bukti SSRD.' });
-                                            }, (event) => {
-                                                uploadProgress = event.detail.progress;
-                                            });
+
+                                                try {
+                                                    originalSizeLabel = formatFileSize(file.size);
+                                                    const compressedFile = await compressImageWithCanvas(file);
+                                                    compressedSizeLabel = formatFileSize(compressedFile.size);
+                                                    if (selectedImagePreview) URL.revokeObjectURL(selectedImagePreview);
+                                                    selectedImagePreview = URL.createObjectURL(compressedFile);
+
+                                                    $wire.upload('edit_bukti_ssrd', compressedFile, () => {
+                                                        isUploading = false;
+                                                        input.value = '';
+                                                    }, () => {
+                                                        isUploading = false;
+                                                        uploadProgress = 0;
+                                                        input.value = '';
+                                                        $dispatch('notify', { type: 'error', message: 'Gagal mengunggah bukti SSRD.' });
+                                                    }, (event) => {
+                                                        uploadProgress = event.detail.progress;
+                                                    });
+                                                } catch (e) {
+                                                    isUploading = false;
+                                                    uploadProgress = 0;
+                                                    input.value = '';
+                                                    $dispatch('notify', { type: 'error', message: 'Gagal memproses kompresi gambar.' });
+                                                }
+                                            })()
                                         "
                                     />
                                     <div x-show="!isUploading">
@@ -1247,15 +1281,21 @@
                                 </div>
                                 <div x-show="selectedImagePreview" x-cloak class="mt-3 flex items-center gap-3">
                                     <img :src="selectedImagePreview" alt="Preview foto terpilih" class="w-24 h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
-                                    <button
-                                        type="button"
-                                        wire:click="removeEditBuktiSsrd"
-                                        @click="URL.revokeObjectURL(selectedImagePreview); selectedImagePreview = null; $refs.editBuktiSsrdInput.value = ''"
-                                        :disabled="isUploading"
-                                        class="text-xs text-red-500 hover:text-red-700 disabled:opacity-50 flex items-center gap-1"
-                                    >
-                                        <i class="fas fa-trash"></i> Hapus foto baru
-                                    </button>
+                                    <div class="space-y-1">
+                                        <div x-show="originalSizeLabel" class="text-[11px] text-gray-600 dark:text-gray-300 space-y-0.5">
+                                            <div>Asli: <span class="font-semibold" x-text="originalSizeLabel"></span></div>
+                                            <div>Kompres: <span class="font-semibold text-amber-600 dark:text-amber-400" x-text="compressedSizeLabel"></span></div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            wire:click="removeEditBuktiSsrd"
+                                            @click="URL.revokeObjectURL(selectedImagePreview); selectedImagePreview = null; originalSizeLabel = ''; compressedSizeLabel = ''; $refs.editBuktiSsrdInput.value = ''"
+                                            :disabled="isUploading"
+                                            class="text-xs text-red-500 hover:text-red-700 disabled:opacity-50 flex items-center gap-1"
+                                        >
+                                            <i class="fas fa-trash"></i> Hapus foto baru
+                                        </button>
+                                    </div>
                                 </div>
                                 @error('edit_bukti_ssrd') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                             </div>
@@ -1637,6 +1677,75 @@
 
 @push('scripts')
 <script>
+function formatFileSize(bytes) {
+    if (!bytes || bytes <= 0) return '0 KB';
+    if (bytes < 1024 * 1024) {
+        return (bytes / 1024).toFixed(1) + ' KB';
+    }
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+/**
+ * Kompresi gambar di sisi klien menggunakan HTML5 Canvas sebelum diunggah ke Livewire.
+ */
+function compressImageWithCanvas(file, maxWidth = 1600, maxHeight = 1600, quality = 0.8) {
+    return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+
+        img.onload = () => {
+            URL.revokeObjectURL(objectUrl);
+
+            let { width, height } = img;
+            if (width > maxWidth || height > maxHeight) {
+                const ratio = Math.min(maxWidth / width, maxHeight / height);
+                width = Math.round(width * ratio);
+                height = Math.round(height * ratio);
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+                resolve(file);
+                return;
+            }
+
+            const outputType = file.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+            if (file.type === 'image/png') {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, width, height);
+            }
+
+            ctx.drawImage(img, 0, 0, width, height);
+
+            canvas.toBlob((blob) => {
+                if (!blob || blob.size >= file.size) {
+                    resolve(file);
+                    return;
+                }
+
+                const ext = outputType === 'image/webp' ? '.webp' : '.jpg';
+                const baseName = file.name.replace(/\.[^/.]+$/, '');
+                const compressedFile = new File([blob], baseName + ext, {
+                    type: outputType,
+                    lastModified: Date.now(),
+                });
+                resolve(compressedFile);
+            }, outputType, quality);
+        };
+
+        img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error('Gagal memuat gambar untuk kompresi.'));
+        };
+
+        img.src = objectUrl;
+    });
+}
+
 /**
  * Alpine.js manager untuk fitur Pendapatan Pasar SSRD.
  * Modal tambah/edit dibuka sepenuhnya di sisi klien tanpa request ke server.

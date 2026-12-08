@@ -83,7 +83,7 @@ class SaranaPrasarana extends Component
     {
         return [
             'nama_pasar'         => 'required|string|max:255',
-            'image'              => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'image'              => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'tahun_pembangunan'  => 'nullable|digits:4|integer|min:1900|max:' . date('Y'),
             'luas_lahan'         => 'nullable|numeric|min:0',
             'ada_sertifikat'     => 'boolean',
@@ -110,7 +110,7 @@ class SaranaPrasarana extends Component
     {
         return [
             'editNamaPasar'         => 'required|string|max:255',
-            'editImage'             => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'editImage'             => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             'editTahunPembangunan'  => 'nullable|digits:4|integer|min:1900|max:' . date('Y'),
             'editLuasLahan'         => 'nullable|numeric|min:0',
             'editAdaSertifikat'     => 'boolean',
