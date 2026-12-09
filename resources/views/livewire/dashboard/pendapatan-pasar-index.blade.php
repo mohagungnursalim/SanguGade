@@ -1202,12 +1202,11 @@
                                             <i class="fas fa-trash"></i> Hapus foto baru
                                         </button>
                                     </div>
-                                @elseif ($edit_bukti_ssrd_path)
-                                    <div x-show="!selectedImagePreview" class="mb-3 flex items-center gap-3">
-                                        <img src="{{ asset('storage/' . $edit_bukti_ssrd_path) }}" alt="Foto bukti SSRD/Setoran Bank saat ini" class="w-24 h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
-                                        <p class="text-xs text-gray-500 dark:text-gray-400">Foto saat ini. Unggah file baru untuk menggantinya.</p>
-                                    </div>
                                 @endif
+                                <div x-show="!selectedImagePreview && editExistingImage" x-cloak class="mb-3 flex items-center gap-3">
+                                    <img :src="editExistingImage" alt="Foto bukti SSRD/Setoran Bank saat ini" class="w-24 h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">Foto saat ini. Unggah file baru untuk menggantinya.</p>
+                                </div>
                                 <div class="relative border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-4 text-center hover:border-amber-400 transition">
                                     <input
                                         type="file"
@@ -1758,6 +1757,7 @@ function ssrdManager() {
         detailItem: null,
         imagePreviewOpen: false,
         imagePreviewSrc: '',
+        editExistingImage: '',
 
         // State input nominal & terbilang di sisi klien
         formCreate: {
@@ -1787,6 +1787,7 @@ function ssrdManager() {
 
         openEditModal(item) {
             this.mode = 'edit';
+            this.editExistingImage = item.bukti_ssrd ? this.storageUrl(item.bukti_ssrd) : '';
 
             // Set state lokal Alpine
             this.formEdit.jumlah = Number(item.jumlah_retribusi) || 0;
@@ -1805,7 +1806,6 @@ function ssrdManager() {
             this.$wire.set('edit_jumlah_retribusi', this.formEdit.jumlah);
             this.$wire.set('edit_terbilang', this.formEdit.terbilang);
             this.$wire.set('edit_bukti_ssrd', null);
-            this.$wire.set('edit_bukti_ssrd_path', item.bukti_ssrd || null);
 
             let tgl = '';
             if (item.tanggal_penyetoran) {
