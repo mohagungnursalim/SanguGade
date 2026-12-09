@@ -73,7 +73,6 @@ class PendapatanPasarIndex extends Component
     public string $edit_keterangan = '';
     public string $edit_keterangan_lainnya = '';
     public $edit_bukti_ssrd = null;
-    public ?string $edit_bukti_ssrd_path = null;
 
     // ─── State Modal Detail Pasar ─────────────────────────────────────────
     public bool $showDetailModal = false;
@@ -534,7 +533,7 @@ class PendapatanPasarIndex extends Component
             'edit_nomor_ayat', 'edit_jumlah_retribusi', 'edit_terbilang',
             'edit_tanggal_penyetoran', 'edit_nama_penyetor', 'edit_petugas_bank',
             'edit_keterangan', 'edit_keterangan_lainnya',
-            'edit_bukti_ssrd', 'edit_bukti_ssrd_path'
+            'edit_bukti_ssrd'
         ]);
 
         $this->edit_jenis_retribusi = 'SKRD';
