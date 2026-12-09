@@ -21,6 +21,19 @@ new class extends Component
             $validated = $this->validate([
                 'current_password' => ['required', 'string', 'current_password'],
                 'password' => ['required', 'string', Password::defaults(), 'confirmed'],
+            ], [
+                'current_password.required' => 'Kata sandi saat ini wajib diisi.',
+                'current_password.string' => 'Kata sandi saat ini harus berupa teks.',
+                'current_password.current_password' => 'Kata sandi saat ini tidak sesuai.',
+                'password.required' => 'Kata sandi baru wajib diisi.',
+                'password.string' => 'Kata sandi baru harus berupa teks.',
+                'password.min' => 'Kata sandi baru minimal harus terdiri dari 8 karakter.',
+                'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+                'password.letters' => 'Kata sandi baru harus mengandung setidaknya satu huruf.',
+                'password.mixed' => 'Kata sandi baru harus mengandung huruf besar dan huruf kecil.',
+                'password.numbers' => 'Kata sandi baru harus mengandung setidaknya satu angka.',
+                'password.symbols' => 'Kata sandi baru harus mengandung setidaknya satu simbol.',
+                'password.uncompromised' => 'Kata sandi baru pernah ditemukan dalam kebocoran data. Silakan gunakan kata sandi lain.',
             ]);
         } catch (ValidationException $e) {
             $this->reset('current_password', 'password', 'password_confirmation');
@@ -41,38 +54,74 @@ new class extends Component
 <section>
     <header>
         <h2 class="text-lg font-medium text-gray-900">
-            {{ __('Update Password') }}
+            Ubah Kata Sandi
         </h2>
 
         <p class="mt-1 text-sm text-gray-600">
-            {{ __('Ensure your account is using a long, random password to stay secure.') }}
+            Gunakan kata sandi yang kuat untuk menjaga keamanan akun Anda.
         </p>
     </header>
 
     <form wire:submit="updatePassword" class="mt-6 space-y-6">
-        <div>
-            <x-input-label for="update_password_current_password" :value="__('Current Password')" />
-            <x-text-input wire:model="current_password" id="update_password_current_password" name="current_password" type="password" class="mt-1 block w-full" autocomplete="current-password" />
+        <div x-data="{ showPassword: false }">
+            <x-input-label for="update_password_current_password" value="Kata Sandi Saat Ini" />
+            <div class="relative mt-1">
+                <x-text-input wire:model="current_password" id="update_password_current_password" name="current_password" type="password" x-bind:type="showPassword ? 'text' : 'password'" class="block w-full pr-10" autocomplete="current-password" />
+                <button
+                    type="button"
+                    @click="showPassword = !showPassword"
+                    :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+                    :aria-pressed="showPassword"
+                    class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                    <i class="fas fa-eye-slash text-xs" x-show="showPassword" x-cloak></i>
+                    <i class="fas fa-eye text-xs" x-show="!showPassword"></i>
+                </button>
+            </div>
             <x-input-error :messages="$errors->get('current_password')" class="mt-2" />
         </div>
 
-        <div>
-            <x-input-label for="update_password_password" :value="__('New Password')" />
-            <x-text-input wire:model="password" id="update_password_password" name="password" type="password" class="mt-1 block w-full" autocomplete="new-password" />
+        <div x-data="{ showPassword: false }">
+            <x-input-label for="update_password_password" value="Kata Sandi Baru" />
+            <div class="relative mt-1">
+                <x-text-input wire:model="password" id="update_password_password" name="password" type="password" x-bind:type="showPassword ? 'text' : 'password'" class="block w-full pr-10" autocomplete="new-password" />
+                <button
+                    type="button"
+                    @click="showPassword = !showPassword"
+                    :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+                    :aria-pressed="showPassword"
+                    class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                    <i class="fas fa-eye-slash text-xs" x-show="showPassword" x-cloak></i>
+                    <i class="fas fa-eye text-xs" x-show="!showPassword"></i>
+                </button>
+            </div>
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <div>
-            <x-input-label for="update_password_password_confirmation" :value="__('Confirm Password')" />
-            <x-text-input wire:model="password_confirmation" id="update_password_password_confirmation" name="password_confirmation" type="password" class="mt-1 block w-full" autocomplete="new-password" />
+        <div x-data="{ showPassword: false }">
+            <x-input-label for="update_password_password_confirmation" value="Konfirmasi Kata Sandi Baru" />
+            <div class="relative mt-1">
+                <x-text-input wire:model="password_confirmation" id="update_password_password_confirmation" name="password_confirmation" type="password" x-bind:type="showPassword ? 'text' : 'password'" class="block w-full pr-10" autocomplete="new-password" />
+                <button
+                    type="button"
+                    @click="showPassword = !showPassword"
+                    :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
+                    :aria-pressed="showPassword"
+                    class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                    <i class="fas fa-eye-slash text-xs" x-show="showPassword" x-cloak></i>
+                    <i class="fas fa-eye text-xs" x-show="!showPassword"></i>
+                </button>
+            </div>
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
         <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+            <x-primary-button>Simpan</x-primary-button>
 
             <x-action-message class="me-3" on="password-updated">
-                {{ __('Saved.') }}
+                Kata sandi berhasil diperbarui.
             </x-action-message>
         </div>
     </form>
