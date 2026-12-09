@@ -150,7 +150,6 @@
          </ul>
          @endhasanyrole
 
-         @role('admin')
          <ul class="space-y-2 font-medium">
              <div class="flex items-center my-4">
                  <div class="flex-grow border-t border-gray-300 dark:border-gray-700"></div>
@@ -160,6 +159,22 @@
                  <div class="flex-grow border-t border-gray-300 dark:border-gray-700"></div>
              </div>
 
+             <li>
+                 <a wire:navigate href="{{ route('dashboard.profile') }}"
+                     class="flex items-center p-2 text-gray-900 rounded-lg transition hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700
+                     {{ request()->routeIs('dashboard.profile') ? 'bg-gray-200 dark:bg-gray-600' : '' }}">
+                     <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                         fill="currentColor" aria-hidden="true">
+                         <path
+                             d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.42 0-8 2.24-8 5v3h16v-3c0-2.76-3.58-5-8-5Z" />
+                     </svg>
+                     <span class="ms-3">Profil</span>
+                 </a>
+             </li>
+         </ul>
+
+         @role('admin')
+         <ul class="space-y-2 font-medium">
              {{-- SETTINGS --}}
              <li>
                  <button type="button" class="flex items-center w-full p-2 text-base text-gray-900 transition duration-75 rounded-lg
