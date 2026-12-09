@@ -11,21 +11,21 @@
         </div>
 
         <div class="space-y-6 max-w-4xl">
-            {{-- Update Profil Information --}}
+            {{-- Informasi Profil --}}
             <div class="p-6 bg-white dark:bg-gray-800 shadow-sm border border-gray-200 dark:border-gray-700 rounded-xl">
                 <div class="max-w-xl">
                     <livewire:profile.update-profile-information-form />
                 </div>
             </div>
 
-            {{-- Update Password --}}
+            {{-- Ubah Kata Sandi --}}
             <div class="p-6 bg-white dark:bg-gray-800 shadow-sm border border-gray-200 dark:border-gray-700 rounded-xl">
                 <div class="max-w-xl">
                     <livewire:profile.update-password-form />
                 </div>
             </div>
 
-            {{-- Delete Account --}}
+            {{-- Hapus Akun --}}
             {{-- <div class="p-6 bg-white dark:bg-gray-800 shadow-sm border border-gray-200 dark:border-gray-700 rounded-xl">
                 <div class="max-w-xl">
                     <livewire:profile.delete-user-form />
