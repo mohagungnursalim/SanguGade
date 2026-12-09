@@ -1566,7 +1566,7 @@
                     <i class="fa-solid fa-clock-rotate-left text-emerald-600"></i> Riwayat Penyetoran SSRD
                 </h3>
 
-                <div class="overflow-x-auto max-h-80 border border-gray-200 dark:border-gray-700 rounded-lg">
+                <div class="overflow-x-auto overflow-y-auto max-h-80 border border-gray-200 dark:border-gray-700 rounded-lg">
                     <table class="w-full text-xs text-left text-gray-700 dark:text-gray-300">
                         <thead class="bg-gray-100 dark:bg-gray-700 uppercase font-semibold text-[10px] sticky top-0">
                             <tr>
@@ -1602,6 +1602,22 @@
                         </tbody>
                     </table>
                 </div>
+                @if ($detailHasMore)
+                    <div class="flex justify-center">
+                        <button
+                            type="button"
+                            wire:click="loadMoreDetail"
+                            wire:target="loadMoreDetail"
+                            wire:loading.attr="disabled"
+                            class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800 rounded-lg transition disabled:opacity-60"
+                        >
+                            <span wire:loading.remove wire:target="loadMoreDetail">Muat 10 riwayat lagi</span>
+                            <span wire:loading wire:target="loadMoreDetail" class="inline-flex items-center gap-2">
+                                <i class="fas fa-spinner fa-spin"></i> Memuat...
+                            </span>
+                        </button>
+                    </div>
+                @endif
             </div>
 
             <div class="px-6 py-3 bg-gray-50 dark:bg-gray-900 flex justify-center">
