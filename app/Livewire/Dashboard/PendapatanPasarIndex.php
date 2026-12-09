@@ -79,6 +79,8 @@ class PendapatanPasarIndex extends Component
 
     public ?int $detailPasarId = null;
 
+    public int $detailPerPage = 10;
+
     public function mount(): void
     {
         $currentYear = (int) date('Y');
@@ -480,13 +482,24 @@ class PendapatanPasarIndex extends Component
         abort_unless(auth()->user()->can('read'), 403, 'Anda tidak memiliki hak akses untuk melihat data SSRD.');
 
         $this->detailPasarId = $pasarId;
+        $this->detailPerPage = 10;
         $this->showDetailModal = true;
+    }
+
+    public function loadMoreDetail(): void
+    {
+        abort_unless(auth()->user()->can('read'), 403, 'Anda tidak memiliki hak akses untuk melihat data SSRD.');
+
+        if ($this->detailPasarId) {
+            $this->detailPerPage += 10;
+        }
     }
 
     public function closePasarDetail(): void
     {
         $this->showDetailModal = false;
         $this->detailPasarId = null;
+        $this->detailPerPage = 10;
     }
 
     public function removeBuktiSsrd(): void
@@ -653,6 +666,7 @@ class PendapatanPasarIndex extends Component
                 'ringkasanPerPasar' => collect(),
                 'detailPasar' => null,
                 'detailRiwayat' => collect(),
+                'detailHasMore' => false,
                 'tahunList' => [(int) date('Y')],
             ])->layout('layouts.dashboard.main');
         }
@@ -733,14 +747,21 @@ class PendapatanPasarIndex extends Component
             ? $ringkasanPerPasar->firstWhere('id', (int) $this->detailPasarId)
             : null;
         $detailRiwayat = collect();
+        $detailHasMore = false;
 
         if ($detailPasar) {
             $detailRiwayat = $this->accessiblePendapatanQuery()
                 ->where('pasar_id', $this->detailPasarId)
                 ->latest('tanggal_penyetoran')
                 ->latest('id')
-                ->take(50)
+                ->take($this->detailPerPage + 1)
                 ->get();
+
+            $detailHasMore = $detailRiwayat->count() > $this->detailPerPage;
+
+            if ($detailHasMore) {
+                $detailRiwayat = $detailRiwayat->take($this->detailPerPage);
+            }
         }
 
         // List Tahun dari Cache
@@ -764,6 +785,7 @@ class PendapatanPasarIndex extends Component
             'ringkasanPerPasar'      => $ringkasanPerPasar,
             'detailPasar'            => $detailPasar,
             'detailRiwayat'          => $detailRiwayat,
+            'detailHasMore'          => $detailHasMore,
             'tahunList'              => $tahunList,
         ])->layout('layouts.dashboard.main');
     }
