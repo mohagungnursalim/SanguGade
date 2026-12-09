@@ -1197,14 +1197,18 @@
                                 <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Foto Bukti SSRD/Setoran Bank</label>
                                 @if ($edit_bukti_ssrd)
                                     <div x-show="!selectedImagePreview" class="mb-3 flex items-center gap-3">
-                                        <img src="{{ $edit_bukti_ssrd->temporaryUrl() }}" alt="Preview bukti SSRD" class="w-24 h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
+                                        <button type="button" @click="openImagePreview($el.querySelector('img').src, false)" class="cursor-zoom-in rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" aria-label="Perbesar preview bukti SSRD">
+                                            <img src="{{ $edit_bukti_ssrd->temporaryUrl() }}" alt="Preview bukti SSRD" class="w-24 h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
+                                        </button>
                                         <button type="button" wire:click="removeEditBuktiSsrd" @click="$refs.editBuktiSsrdInput.value = ''" class="text-xs text-red-500 hover:text-red-700 flex items-center gap-1">
                                             <i class="fas fa-trash"></i> Hapus foto baru
                                         </button>
                                     </div>
                                 @endif
                                 <div x-show="!selectedImagePreview && editExistingImage" x-cloak class="mb-3 flex items-center gap-3">
-                                    <img :src="editExistingImage" alt="Foto bukti SSRD/Setoran Bank saat ini" class="w-24 h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
+                                    <button type="button" @click="openImagePreview(editExistingImage, false)" class="cursor-zoom-in rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" aria-label="Perbesar foto bukti SSRD">
+                                        <img :src="editExistingImage" alt="Foto bukti SSRD/Setoran Bank saat ini" class="w-24 h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
+                                    </button>
                                     <p class="text-xs text-gray-500 dark:text-gray-400">Foto saat ini. Unggah file baru untuk menggantinya.</p>
                                 </div>
                                 <div class="relative border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-4 text-center hover:border-amber-400 transition">
@@ -1279,7 +1283,9 @@
                                     ></div>
                                 </div>
                                 <div x-show="selectedImagePreview" x-cloak class="mt-3 flex items-center gap-3">
-                                    <img :src="selectedImagePreview" alt="Preview foto terpilih" class="w-24 h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
+                                    <button type="button" @click="openImagePreview(selectedImagePreview, false)" class="cursor-zoom-in rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" aria-label="Perbesar foto terpilih">
+                                        <img :src="selectedImagePreview" alt="Preview foto terpilih" class="w-24 h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
+                                    </button>
                                     <div class="space-y-1">
                                         <div x-show="originalSizeLabel" class="text-[11px] text-gray-600 dark:text-gray-300 space-y-0.5">
                                             <div>Asli: <span class="font-semibold" x-text="originalSizeLabel"></span></div>
@@ -1856,10 +1862,10 @@ function ssrdManager() {
             this.syncBodyScroll();
         },
 
-        openImagePreview(path) {
-            if (!path) return;
+        openImagePreview(src, isStoragePath = true) {
+            if (!src) return;
 
-            this.imagePreviewSrc = this.storageUrl(path);
+            this.imagePreviewSrc = isStoragePath ? this.storageUrl(src) : src;
             this.imagePreviewOpen = true;
             this.syncBodyScroll();
         },
