@@ -34,49 +34,120 @@
                     <span x-show="$store.theme.dark" x-cloak>☀️</span>
                 </button>
                 <!-- User dropdown -->
-                <div class="flex items-center ms-3">
+                <div class="flex items-center ms-3" x-data="{ showLogoutConfirm: false }"
+                    x-on:keydown.escape.window="showLogoutConfirm = false">
                     <div>
                         <button type="button"
-                            class="flex text-sm bg-gray-800 rounded-full focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600"
+                            class="flex items-center justify-center rounded-full bg-gradient-to-br from-[#d9231f] via-[#29166f] to-[#00843d] p-2 text-sm shadow-md ring-2 ring-white/70 transition hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-purple-300 dark:ring-gray-700 dark:focus:ring-purple-500"
                             aria-expanded="false" data-dropdown-toggle="dropdown-user">
                             <span class="sr-only">Open user menu</span>
-                            <img class="w-8 h-8 rounded-full"
-                                src="https://flowbite.com/docs/images/people/profile-picture-5.jpg" alt="user photo">
+                            <svg class="h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                fill="currentColor" aria-hidden="true">
+                                <path
+                                    d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.42 0-8 2.24-8 5v3h16v-3c0-2.76-3.58-5-8-5Z" />
+                            </svg>
                         </button>
                     </div>
-                    <div class="z-50 hidden my-4 text-base list-none bg-white divide-y divide-gray-100 rounded-sm shadow-sm dark:bg-gray-700 dark:divide-gray-600" id="dropdown-user">
-                        <div class="px-4 py-3" role="none">
-                            <p class="text-sm text-gray-900 dark:text-white">
-                                {{ Auth::user()->name }}
-                            </p>
-                            <p class="text-sm font-medium text-gray-900 truncate dark:text-gray-300">
-                                {{ Auth::user()->email }}
-                            </p>
+                    <div class="z-50 hidden my-4 w-72 overflow-hidden rounded-2xl border border-gray-100 bg-white text-base shadow-xl shadow-gray-900/10 dark:border-gray-600 dark:bg-gray-700" id="dropdown-user">
+                        <div class="bg-gradient-to-br from-[#d9231f] via-[#29166f] to-[#00843d] px-5 py-5 text-white">
+                            <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/20 ring-1 ring-white/40">
+                                <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                    fill="currentColor" aria-hidden="true">
+                                    <path
+                                        d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.42 0-8 2.24-8 5v3h16v-3c0-2.76-3.58-5-8-5Z" />
+                                </svg>
+                            </div>
+                            <p class="truncate font-semibold">{{ Auth::user()->name }}</p>
+                            <p class="mt-0.5 truncate text-sm text-white/80">{{ Auth::user()->email }}</p>
                         </div>
 
-                        <ul class="py-1" role="none">
+                        <ul class="space-y-1 p-2" role="none">
                             <li>
-                                <a href="{{ route('dashboard') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white">
+                                <a href="{{ route('dashboard') }}"
+                                    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-indigo-50 hover:text-indigo-700 dark:text-gray-200 dark:hover:bg-gray-600 dark:hover:text-white">
+                                    <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z" />
+                                    </svg>
                                     Dashboard
                                 </a>
                             </li>
-
                             <li>
-                                <a wire:navigate href="{{ route('dashboard.profile') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white">
-                                    Profile
+                                <a wire:navigate href="{{ route('dashboard.profile') }}"
+                                    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-indigo-50 hover:text-indigo-700 dark:text-gray-200 dark:hover:bg-gray-600 dark:hover:text-white">
+                                    <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <circle cx="12" cy="8" r="4" />
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M5 21a7 7 0 0 1 14 0" />
+                                    </svg>
+                                    Profil
                                 </a>
                             </li>
-
-                            {{-- LOGOUT --}}
-                            <li>
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" class="w-full text-left block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-600 dark:hover:text-white">
-                                        Sign out
+                            <li class="mt-1 border-t border-gray-100 pt-1 dark:border-gray-600">
+                                    <button type="button" @click="showLogoutConfirm = true"
+                                        class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-gray-600">
+                                        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                            fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+                                        </svg>
+                                        Keluar Sistem
                                     </button>
-                                </form>
                             </li>
                         </ul>
+                    </div>
+
+                    <div x-cloak x-show="showLogoutConfirm"
+                        x-transition:enter="transition ease-out duration-200"
+                        x-transition:enter-start="opacity-0"
+                        x-transition:enter-end="opacity-100"
+                        x-transition:leave="transition ease-in duration-150"
+                        x-transition:leave-start="opacity-100"
+                        x-transition:leave-end="opacity-0"
+                        class="fixed inset-0 z-[100] flex items-center justify-center bg-gray-950/60 p-4 backdrop-blur-sm"
+                        role="dialog" aria-modal="true" aria-labelledby="logout-confirm-title"
+                        @click.self="showLogoutConfirm = false">
+                        <div x-show="showLogoutConfirm"
+                            x-transition:enter="transition ease-out duration-200"
+                            x-transition:enter-start="translate-y-3 scale-95 opacity-0"
+                            x-transition:enter-end="translate-y-0 scale-100 opacity-100"
+                            x-transition:leave="transition ease-in duration-150"
+                            x-transition:leave-start="translate-y-0 scale-100 opacity-100"
+                            x-transition:leave-end="translate-y-3 scale-95 opacity-0"
+                            class="w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-800">
+                            <div class="flex justify-center pt-6">
+                                <div class="flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400">
+                                    <svg class="h-7 w-7" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="px-6 pb-6 pt-4 text-center">
+                                <h2 id="logout-confirm-title" class="text-lg font-semibold text-gray-900 dark:text-white">
+                                    Keluar dari sistem?
+                                </h2>
+                                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                                    Anda akan keluar dari akun dan perlu masuk kembali untuk mengakses dashboard.
+                                </p>
+                                <div class="mt-6 flex justify-center gap-3">
+                                    <button type="button" @click="showLogoutConfirm = false"
+                                        class="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 focus:outline-none focus:ring-4 focus:ring-gray-100 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700 dark:focus:ring-gray-700">
+                                        Batal
+                                    </button>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit"
+                                            class="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-300 dark:focus:ring-red-900">
+                                            Ya, keluar
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                 </div>
