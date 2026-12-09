@@ -32,7 +32,7 @@ new #[Layout('layouts.guest')] class extends Component
         <!-- Email Address -->
         <div>
             <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="form.email" id="email" class="block mt-1 w-full" type="email" name="email" required autofocus autocomplete="username" />
+            <x-text-input wire:model="form.email" id="email" class="block mt-1 w-full border-gray-300 bg-white focus:border-emerald-600 focus:ring-emerald-600" type="email" name="email" required autofocus autocomplete="username" />
             <x-input-error :messages="$errors->get('form.email')" class="mt-2" />
         </div>
 
@@ -48,7 +48,7 @@ new #[Layout('layouts.guest')] class extends Component
                     name="password"
                     required
                     autocomplete="current-password"
-                    class="block w-full rounded-md border-gray-300 pr-10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                    class="block w-full rounded-md border-gray-300 bg-white pr-10 shadow-sm focus:border-emerald-600 focus:ring-emerald-600"
                 />
 
                 <button
@@ -68,7 +68,7 @@ new #[Layout('layouts.guest')] class extends Component
         <!-- Remember Me -->
         <div class="block mt-4">
             <label for="remember" class="inline-flex items-center">
-                <input wire:model.boolean="form.remember" id="remember" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
+                <input wire:model.boolean="form.remember" id="remember" type="checkbox" class="rounded border-gray-300 text-emerald-600 shadow-sm focus:ring-emerald-600" name="remember">
                 <span class="ms-2 text-sm text-gray-600">{{ __('Ingat Akun') }}</span>
             </label>
         </div>
@@ -80,7 +80,7 @@ new #[Layout('layouts.guest')] class extends Component
                 </a>
             @endif --}}
 
-            <x-primary-button class="ms-3" wire:target="login" wire:loading.attr="disabled">
+            <x-primary-button class="ms-3 bg-emerald-700 hover:bg-emerald-800 focus:bg-emerald-800 active:bg-emerald-900 focus:ring-emerald-600" wire:target="login" wire:loading.attr="disabled">
                 <span wire:loading.remove wire:target="login">
                     {{ __('Masuk') }}
                 </span>
