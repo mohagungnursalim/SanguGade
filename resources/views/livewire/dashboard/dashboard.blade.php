@@ -669,7 +669,7 @@ function chartManager() {
                         },
                         borderWidth: 2.5,
                         fill: true,
-                        tension: 0.38,
+                        tension: 0.20,
                         pointBackgroundColor: '#059669',
                         pointBorderColor: '#ffffff',
                         pointBorderWidth: 2,
