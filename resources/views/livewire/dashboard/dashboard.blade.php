@@ -603,6 +603,149 @@
         </div>
     </div>
 
+    <div x-data="{ filtersOpen: false }" @keydown.escape.window="filtersOpen = false">
+        <button
+            type="button"
+            x-show="!filtersOpen"
+            @click="filtersOpen = true"
+            aria-controls="dashboard-floating-filters"
+            aria-expanded="false"
+            aria-label="Buka filter dashboard"
+            title="Filter dashboard"
+            class="fixed right-4 bottom-4 sm:right-6 z-40 inline-flex items-center gap-2 rounded-full bg-emerald-700 px-4 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-emerald-800 focus:outline-none focus:ring-4 focus:ring-emerald-300 dark:bg-emerald-600 dark:hover:bg-emerald-500 dark:focus:ring-emerald-900"
+        >
+            <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+            <span>Filter</span>
+        </button>
+
+        <div
+            x-show="filtersOpen"
+            x-cloak
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0 translate-x-4"
+            x-transition:enter-end="opacity-100 translate-x-0"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100 translate-x-0"
+            x-transition:leave-end="opacity-0 translate-x-4"
+            class="fixed inset-0 z-50 bg-gray-950/30 sm:bg-transparent"
+            @click="filtersOpen = false"
+        >
+            <section
+                id="dashboard-floating-filters"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="dashboard-floating-filters-title"
+                @click.stop
+                class="absolute right-3 bottom-20 flex max-h-[calc(100vh-6rem)] w-[calc(100vw-1.5rem)] max-w-sm flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl sm:right-6 sm:bottom-20 sm:top-auto sm:max-h-[calc(100vh-3rem)] dark:border-gray-700 dark:bg-gray-800"
+            >
+                <div class="flex items-start justify-between gap-4 border-b border-gray-200 px-5 py-4 dark:border-gray-700">
+                    <div>
+                        <h2 id="dashboard-floating-filters-title" class="flex items-center gap-2 text-base font-bold text-gray-900 dark:text-white">
+                            <i class="fa-solid fa-sliders text-emerald-600 dark:text-emerald-400" aria-hidden="true"></i>
+                            Filter Dashboard
+                        </h2>
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Perubahan diterapkan otomatis.</p>
+                    </div>
+                    <button
+                        type="button"
+                        @click="filtersOpen = false"
+                        aria-label="Tutup filter dashboard"
+                        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+                    >
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-4 overflow-y-auto p-5">
+                    <div
+                        wire:loading.flex
+                        wire:target="timeframe, pasarId, selectedTahun, selectedBulan, startDate, endDate, setTimeframe"
+                        role="status"
+                        aria-live="polite"
+                        class="items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+                    >
+                        <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                        <span>Memperbarui data filter...</span>
+                    </div>
+                    <div>
+                        <label for="floating-filter-timeframe" class="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">Tampilkan berdasarkan</label>
+                        <select
+                            id="floating-filter-timeframe"
+                            wire:model.live="timeframe"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        >
+                            <option value="tahun">Per Tahun</option>
+                            <option value="bulan">Per Bulan</option>
+                            <option value="hari">Per Hari</option>
+                            <option value="periode">Rentang Tanggal</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="floating-filter-pasar" class="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">Pasar</label>
+                        <select
+                            id="floating-filter-pasar"
+                            wire:model.live="pasarId"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        >
+                            <option value="">Semua Pasar</option>
+                            @foreach ($pasars as $p)
+                                <option value="{{ $p->id }}">{{ $p->nama_pasar }} ({{ $p->kecamatan }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div x-show="$wire.timeframe !== 'periode' && $wire.timeframe !== 'tahun'" x-cloak>
+                        <label for="floating-filter-tahun" class="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">Tahun</label>
+                        <select
+                            id="floating-filter-tahun"
+                            wire:model.live="selectedTahun"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        >
+                            @foreach ($tahunList as $th)
+                                <option value="{{ $th }}">{{ $th }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div x-show="$wire.timeframe === 'hari'" x-cloak>
+                        <label for="floating-filter-bulan" class="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">Bulan</label>
+                        <select
+                            id="floating-filter-bulan"
+                            wire:model.live="selectedBulan"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                        >
+                            @foreach ([1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'] as $num => $namaBln)
+                                <option value="{{ $num }}">{{ $namaBln }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div x-show="$wire.timeframe === 'periode'" x-cloak class="space-y-3">
+                        <div>
+                            <label for="floating-filter-start-date" class="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">Dari tanggal</label>
+                            <input
+                                id="floating-filter-start-date"
+                                type="date"
+                                wire:model.live="startDate"
+                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            >
+                        </div>
+                        <div>
+                            <label for="floating-filter-end-date" class="mb-1.5 block text-xs font-semibold text-gray-700 dark:text-gray-300">Sampai tanggal</label>
+                            <input
+                                id="floating-filter-end-date"
+                                type="date"
+                                wire:model.live="endDate"
+                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                            >
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
 </div>
 
 @push('scripts')
