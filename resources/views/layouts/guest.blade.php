@@ -46,15 +46,15 @@
     </head>
     <body class="font-sans text-gray-900 antialiased">
         @if ($isLoginPage)
-            <main class="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-4 py-8 sm:px-6">
+            <main class="relative flex min-h-screen flex-col items-center overflow-x-clip bg-slate-950 px-4 py-8 sm:px-6">
                 <img src="{{ asset('img/Manonda.jpeg') }}" alt=""
-                    class="manonda-background absolute inset-0 h-full w-full object-cover"
+                    class="manonda-background fixed inset-0 h-full w-full object-cover"
                     style="animation: manonda-pan 30s ease-in-out infinite alternate"
                     fetchpriority="high">
-                <div class="absolute inset-0 bg-gradient-to-br from-slate-950/80 via-slate-900/55 to-emerald-950/75"></div>
-                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.16),transparent_45%)]"></div>
+                <div class="pointer-events-none fixed inset-0 bg-gradient-to-br from-slate-950/80 via-slate-900/55 to-emerald-950/75"></div>
+                <div class="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.16),transparent_45%)]"></div>
 
-                <div class="relative z-10 flex w-full max-w-6xl flex-col items-center justify-center gap-8 lg:flex-row lg:justify-between lg:gap-16">
+                <div class="relative z-10 flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-8 lg:flex-row lg:justify-between lg:gap-16">
                     <section class="text-center text-white lg:max-w-xl lg:text-left">
                         <a href="/" wire:navigate class="inline-block rounded-2xl bg-white/95 px-9 pt-4 shadow-xl shadow-black/10 backdrop-blur">
                             <x-application-logo class="w-20 h-20 fill-current text-gray-500" />
@@ -85,6 +85,12 @@
                         </p>
                     </section>
                 </div>
+                <p class="relative z-10 mt-6 text-center text-sm text-white/75">
+                    Powered by
+                    <a href="https://agsaciptasolusi.my.id" target="_blank" rel="noopener noreferrer" class="font-medium text-white hover:text-emerald-200">
+                        Agsa Digital
+                    </a>
+                </p>
             </main>
         @else
             <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
