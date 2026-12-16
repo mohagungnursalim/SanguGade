@@ -449,7 +449,7 @@
                                 type="text"
                                 wire:model="nama"
                                 placeholder="Contoh: Budi Santoso"
-                                class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                                class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('nama') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                             >
                             @error('nama') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -462,7 +462,7 @@
                                 wire:model="nik"
                                 placeholder="Contoh: 7271012345678901"
                                 maxlength="20"
-                                class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                                class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('nik') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                             >
                             @error('nik') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -475,7 +475,7 @@
                             wire:model="alamat"
                             rows="2"
                             placeholder="Alamat domisili tempat tinggal pedagang..."
-                            class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                            class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('alamat') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                         ></textarea>
                         @error('alamat') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                     </div>
@@ -487,7 +487,7 @@
                             type="text"
                             wire:model="nama_tempat"
                             placeholder="Contoh: Kios A, Los 5, Lapak 3"
-                            class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                            class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('nama_tempat') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                         >
                         @error('nama_tempat') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                     </div>
@@ -500,7 +500,7 @@
                                 type="text"
                                 wire:model="jenis_sarana"
                                 placeholder="Kios / Los / Lapak / Tenda"
-                                class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                                class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('jenis_sarana') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                             >
                             @error('jenis_sarana') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -512,7 +512,7 @@
                                 type="text"
                                 wire:model="jenis_usaha"
                                 placeholder="Sembako / Sayur / Ikan / Daging / Pakaian"
-                                class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                                class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('jenis_usaha') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                             >
                             @error('jenis_usaha') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -531,7 +531,7 @@
                                 wire:model.live.debounce.500ms="ukuran"
                                 wire:change="calculateTarifBulanan"
                                 placeholder="Contoh: 6.00"
-                                class="w-full px-3 py-1.5 text-xs bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                                class="w-full px-3 py-1.5 text-xs rounded-lg text-gray-900 dark:text-white border @error('ukuran') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                             >
                             @error('ukuran') <p class="text-red-500 text-[10px] mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -544,7 +544,7 @@
                                 wire:model.live.debounce.500ms="tarif_per_meter"
                                 wire:change="calculateTarifBulanan"
                                 placeholder="Contoh: 25000"
-                                class="w-full px-3 py-1.5 text-xs bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                                class="w-full px-3 py-1.5 text-xs rounded-lg text-gray-900 dark:text-white border @error('tarif_per_meter') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                             >
                             @error('tarif_per_meter') <p class="text-red-500 text-[10px] mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -556,7 +556,7 @@
                                 step="100"
                                 wire:model="tarif_bulanan"
                                 placeholder="Otomatis terhitung"
-                                class="w-full px-3 py-1.5 text-xs bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg font-bold text-emerald-600 dark:text-emerald-400 focus:ring-blue-500 focus:border-blue-500"
+                                class="w-full px-3 py-1.5 text-xs rounded-lg font-bold text-emerald-600 dark:text-emerald-400 border @error('tarif_bulanan') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                             >
                             @error('tarif_bulanan') <p class="text-red-500 text-[10px] mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -570,7 +570,7 @@
                                 type="text"
                                 wire:model="latitude"
                                 placeholder="Contoh: -0.891234"
-                                class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                                class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('latitude') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                             >
                             @error('latitude') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -581,7 +581,7 @@
                                 type="text"
                                 wire:model="longitude"
                                 placeholder="Contoh: 119.876543"
-                                class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                                class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('longitude') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                             >
                             @error('longitude') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -595,7 +595,7 @@
                                 wire:model="alamat_usaha"
                                 rows="2"
                                 placeholder="Contoh: Blok A No. 12, Pintu Timur Pasar..."
-                                class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                                class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('alamat_usaha') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                             ></textarea>
                             @error('alamat_usaha') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -606,7 +606,7 @@
                                 wire:model="keterangan"
                                 rows="2"
                                 placeholder="Catatan atau keterangan tambahan..."
-                                class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                                class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('keterangan') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                             ></textarea>
                             @error('keterangan') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                         </div>
@@ -618,7 +618,7 @@
                         @if(auth()->user()->hasRole('admin'))
                         <select
                             wire:model="pasar_id"
-                            class="w-full px-3 py-2 text-xs bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                            class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('pasar_id') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                         >
                             <option value="">Pilih Pasar</option>
                             @foreach($pasars as $p)
@@ -630,7 +630,7 @@
                             type="text"
                             readonly
                             value="{{ auth()->user()->pasar?->nama_pasar ?? 'Pasar Terdaftar' }}"
-                            class="w-full px-3 py-2 text-xs bg-gray-100 dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded-lg text-gray-700 dark:text-gray-200 cursor-not-allowed"
+                            class="w-full px-3 py-2 text-xs rounded-lg text-gray-700 dark:text-gray-200 cursor-not-allowed border @error('pasar_id') border-red-500 bg-red-50 dark:bg-red-950/30 @else bg-gray-100 dark:bg-gray-600 border-gray-300 dark:border-gray-500 @enderror"
                         >
                         @endif
                         @error('pasar_id') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
@@ -722,7 +722,7 @@
                                 type="file"
                                 wire:model="excelFile"
                                 accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                                class="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 dark:file:bg-gray-700 dark:file:text-gray-300 border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer bg-gray-50 dark:bg-gray-700"
+                                class="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 dark:file:bg-gray-700 dark:file:text-gray-300 rounded-lg cursor-pointer border @error('excelFile') border-red-500 bg-red-50 dark:bg-red-950/30 @else border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 @enderror"
                             >
                             @error('excelFile') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                         </div>

@@ -73,9 +73,32 @@ class DataPedagang extends Component
 
     protected $messages = [
         'nama.required' => 'Nama pedagang wajib diisi.',
-        'nik.unique' => 'NIK sudah terdaftar.',
+        'nama.string' => 'Nama pedagang harus berupa teks.',
+        'nama.max' => 'Nama pedagang maksimal 255 karakter.',
+        'nik.string' => 'NIK harus berupa teks.',
+        'nik.max' => 'NIK maksimal 20 karakter.',
+        'alamat.string' => 'Alamat pedagang harus berupa teks.',
+        'alamat.max' => 'Alamat pedagang maksimal 1.000 karakter.',
+        'nama_tempat.string' => 'Nama tempat usaha harus berupa teks.',
+        'nama_tempat.max' => 'Nama tempat usaha maksimal 255 karakter.',
         'jenis_sarana.required' => 'Jenis sarana wajib diisi.',
+        'jenis_sarana.string' => 'Jenis sarana harus berupa teks.',
+        'jenis_sarana.max' => 'Jenis sarana maksimal 100 karakter.',
+        'ukuran.numeric' => 'Ukuran harus berupa angka.',
+        'ukuran.min' => 'Ukuran tidak boleh kurang dari 0.',
+        'tarif_per_meter.numeric' => 'Tarif per meter harus berupa angka.',
+        'tarif_per_meter.min' => 'Tarif per meter tidak boleh kurang dari 0.',
+        'tarif_bulanan.numeric' => 'Tarif bulanan harus berupa angka.',
+        'tarif_bulanan.min' => 'Tarif bulanan tidak boleh kurang dari 0.',
         'jenis_usaha.required' => 'Jenis usaha wajib diisi.',
+        'jenis_usaha.string' => 'Jenis usaha harus berupa teks.',
+        'jenis_usaha.max' => 'Jenis usaha maksimal 100 karakter.',
+        'latitude.numeric' => 'Latitude harus berupa angka.',
+        'longitude.numeric' => 'Longitude harus berupa angka.',
+        'alamat_usaha.string' => 'Alamat usaha harus berupa teks.',
+        'alamat_usaha.max' => 'Alamat usaha maksimal 1.000 karakter.',
+        'keterangan.string' => 'Keterangan harus berupa teks.',
+        'keterangan.max' => 'Keterangan maksimal 2.000 karakter.',
         'pasar_id.required' => 'Pilih pasar lokasi pedagang.',
         'pasar_id.exists' => 'Pasar tidak valid.',
     ];
@@ -365,6 +388,11 @@ class DataPedagang extends Component
 
         $this->validate([
             'excelFile' => 'required|file|mimes:xlsx,xls|max:10240',
+        ], [
+            'excelFile.required' => 'Pilih file Excel yang ingin diunggah.',
+            'excelFile.file' => 'File yang dipilih tidak dapat dibaca. Silakan pilih ulang.',
+            'excelFile.mimes' => 'File harus berformat Excel (.xlsx atau .xls).',
+            'excelFile.max' => 'Ukuran file Excel maksimal 10 MB.',
         ]);
 
         // Simpan file sementara di storage lokal
