@@ -8,6 +8,7 @@ use App\Models\PendapatanPasar;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -393,7 +394,9 @@ class PendapatanPasarIndex extends Component
             $this->edit_pasar_id = (int) auth()->user()->pasar_id;
         }
 
-        $this->edit_nomor_urut_ssrd = $this->edit_nomor_urut_ssrd ?: $this->generateNomorUrutSsrD($this->edit_pasar_id, $this->edit_tahun_ssrd);
+        $this->edit_nomor_urut_ssrd = $this->isAdmin()
+            ? ($this->edit_nomor_urut_ssrd ?: $this->generateNomorUrutSsrD($this->edit_pasar_id, $this->edit_tahun_ssrd))
+            : (string) ($item->nomor_urut_ssrd ?? '');
 
         $this->validate($this->editRules(), $this->editMessages());
 
@@ -510,6 +513,20 @@ class PendapatanPasarIndex extends Component
     public function removeEditBuktiSsrd(): void
     {
         $this->edit_bukti_ssrd = null;
+    }
+
+    public function _uploadErrored($name, $errorsInJson, $isMultiple)
+    {
+        $this->dispatch('upload:errored', name: $name)->self();
+
+        $label = match ($name) {
+            'bukti_ssrd', 'edit_bukti_ssrd' => 'bukti SSRD',
+            default => 'file',
+        };
+
+        throw ValidationException::withMessages([
+            $name => "Gagal mengunggah {$label}. Pastikan format gambar JPG, PNG, atau WEBP dan ukuran file maksimal 5 MB.",
+        ]);
     }
 
     // ─── Reset Forms ──────────────────────────────────────────────────────

@@ -5,6 +5,7 @@ namespace App\Livewire\Dashboard;
 use App\Helpers\PasarsCacheHelper;
 use App\Models\Pasar;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -133,6 +134,79 @@ class SaranaPrasarana extends Component
         ];
     }
 
+    protected function validationMessages(): array
+    {
+        return [
+            'required' => ':attribute wajib diisi.',
+            'string' => ':attribute harus berupa teks.',
+            'max' => ':attribute maksimal :max karakter.',
+            'image' => ':attribute harus berupa gambar.',
+            'mimes' => ':attribute harus berformat JPG, JPEG, PNG, atau WEBP.',
+            'image.max' => 'Ukuran foto pasar maksimal 5 MB.',
+            'editImage.max' => 'Ukuran foto pasar maksimal 5 MB.',
+            'digits' => ':attribute harus terdiri dari :digits digit.',
+            'integer' => ':attribute harus berupa bilangan bulat.',
+            'min' => ':attribute minimal :min.',
+            'numeric' => ':attribute harus berupa angka.',
+            'boolean' => ':attribute harus bernilai benar atau salah.',
+            'in' => ':attribute yang dipilih tidak valid.',
+        ];
+    }
+
+    protected function createAttributes(): array
+    {
+        return [
+            'nama_pasar' => 'Nama pasar',
+            'image' => 'Foto pasar',
+            'tahun_pembangunan' => 'Tahun pembangunan',
+            'luas_lahan' => 'Luas lahan',
+            'ada_sertifikat' => 'Status sertifikat',
+            'kecamatan' => 'Kecamatan',
+            'kelurahan' => 'Kelurahan',
+            'status_pasar' => 'Status pasar',
+            'jumlah_pedagang' => 'Jumlah pedagang',
+            'ptt' => 'Jumlah PTT',
+            'kios' => 'Jumlah kios',
+            'los' => 'Jumlah los',
+            'lapak' => 'Jumlah lapak',
+            'ruko' => 'Jumlah ruko',
+            'kondisi_baik' => 'Jumlah sarana kondisi baik',
+            'kondisi_rusak' => 'Jumlah sarana kondisi rusak',
+            'kondisi_terpakai' => 'Jumlah sarana terpakai',
+            'kepala_pasar' => 'Jumlah kepala pasar',
+            'petugas_kebersihan' => 'Jumlah petugas kebersihan',
+            'petugas_keamanan' => 'Jumlah petugas keamanan',
+            'retribusi' => 'Retribusi',
+        ];
+    }
+
+    protected function editAttributes(): array
+    {
+        return [
+            'editNamaPasar' => 'Nama pasar',
+            'editImage' => 'Foto pasar',
+            'editTahunPembangunan' => 'Tahun pembangunan',
+            'editLuasLahan' => 'Luas lahan',
+            'editAdaSertifikat' => 'Status sertifikat',
+            'editKecamatan' => 'Kecamatan',
+            'editKelurahan' => 'Kelurahan',
+            'editStatusPasar' => 'Status pasar',
+            'editJumlahPedagang' => 'Jumlah pedagang',
+            'editPtt' => 'Jumlah PTT',
+            'editKios' => 'Jumlah kios',
+            'editLos' => 'Jumlah los',
+            'editLapak' => 'Jumlah lapak',
+            'editRuko' => 'Jumlah ruko',
+            'editKondisiBaik' => 'Jumlah sarana kondisi baik',
+            'editKondisiRusak' => 'Jumlah sarana kondisi rusak',
+            'editKondisiTerpakai' => 'Jumlah sarana terpakai',
+            'editKepalaPasar' => 'Jumlah kepala pasar',
+            'editPetugasKebersihan' => 'Jumlah petugas kebersihan',
+            'editPetugasKeamanan' => 'Jumlah petugas keamanan',
+            'editRetribusi' => 'Retribusi',
+        ];
+    }
+
     // ─── Reset pagination on search ─────────────────────────────────────────
     public function updatingSearch(): void
     {
@@ -149,6 +223,17 @@ class SaranaPrasarana extends Component
     public function removeEditImage(): void
     {
         $this->editImage = null;
+    }
+
+    public function _uploadErrored($name, $errorsInJson, $isMultiple)
+    {
+        $this->dispatch('upload:errored', name: $name)->self();
+
+        $label = in_array($name, ['image', 'editImage'], true) ? 'foto pasar' : 'file';
+
+        throw ValidationException::withMessages([
+            $name => "Gagal mengunggah {$label}. Pastikan formatnya JPG, JPEG, PNG, atau WEBP dan ukuran file maksimal 5 MB.",
+        ]);
     }
 
     // ─── Muat data edit ke Livewire properties (dipanggil dari Alpine) ───────
@@ -196,7 +281,7 @@ class SaranaPrasarana extends Component
     {
         abort_if(!auth()->user()->can('create'), 403, 'Anda tidak memiliki hak akses untuk menambah pasar.');
 
-        $this->validate($this->createRules());
+        $this->validate($this->createRules(), $this->validationMessages(), $this->createAttributes());
 
         $imagePath = $this->image
             ? Storage::disk('public')->putFile('pasars', $this->image)
@@ -240,7 +325,7 @@ class SaranaPrasarana extends Component
         $pasar = Pasar::findOrFail($this->editId);
         $this->authorizeUpdatePasar($pasar);
 
-        $this->validate($this->editRules());
+        $this->validate($this->editRules(), $this->validationMessages(), $this->editAttributes());
 
         // Tangani gambar
         $imagePath = $pasar->image;

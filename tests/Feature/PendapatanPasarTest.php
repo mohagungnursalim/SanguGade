@@ -193,6 +193,50 @@ class PendapatanPasarTest extends TestCase
         Storage::disk('public')->assertMissing('pendapatan-pasar/bukti-lama.jpg');
     }
 
+    public function test_non_admin_cannot_change_ssrd_number_when_updating_record(): void
+    {
+        $operator = User::factory()->create(['pasar_id' => $this->pasar->id]);
+        $role = Role::firstOrCreate(['name' => 'operator', 'guard_name' => 'web']);
+        $role->syncPermissions(
+            collect(['read', 'update'])
+                ->map(fn (string $name) => Permission::findOrCreate($name, 'web'))
+        );
+        $operator->assignRole($role);
+
+        $ssrd = PendapatanPasar::create([
+            'pasar_id' => $this->pasar->id,
+            'user_id' => $operator->id,
+            'tahun_ssrd' => 2026,
+            'tahun_retribusi' => 2026,
+            'nomor_urut_ssrd' => '002/SSRD/2026',
+            'jenis_retribusi' => 'SKRD',
+            'jumlah_retribusi' => 1000000,
+            'tanggal_penyetoran' => '2026-09-10',
+            'nama_penyetor' => 'Siti Hawa',
+            'keterangan' => 'Ret. Harian',
+        ]);
+
+        Livewire::actingAs($operator)
+            ->test(PendapatanPasarIndex::class)
+            ->set('editId', $ssrd->id)
+            ->set('edit_pasar_id', $this->pasar->id)
+            ->set('edit_tahun_ssrd', 2026)
+            ->set('edit_tahun_retribusi', 2026)
+            ->set('edit_nomor_urut_ssrd', 'TAMPERED/SSRD/2026')
+            ->set('edit_jenis_retribusi', 'SKRD')
+            ->set('edit_jumlah_retribusi', 1000000)
+            ->set('edit_tanggal_penyetoran', '2026-09-10')
+            ->set('edit_nama_penyetor', 'Siti Hawa')
+            ->set('edit_keterangan', 'Ret. Harian')
+            ->call('update')
+            ->assertDispatched('ssrd-updated');
+
+        $this->assertDatabaseHas('pendapatan_pasars', [
+            'id' => $ssrd->id,
+            'nomor_urut_ssrd' => '002/SSRD/2026',
+        ]);
+    }
+
     public function test_can_delete_ssrd_record(): void
     {
         $ssrd = PendapatanPasar::create([
@@ -227,6 +271,15 @@ class PendapatanPasarTest extends TestCase
             ->set('keterangan', 'Lainnya')
             ->call('store')
             ->assertHasErrors(['pasar_id', 'nama_penyetor', 'keterangan_lainnya']);
+    }
+
+    public function test_temporary_ssrd_upload_errors_are_reported_in_indonesian(): void
+    {
+        Livewire::actingAs($this->adminUser)
+            ->test(PendapatanPasarIndex::class)
+            ->call('_uploadErrored', 'bukti_ssrd', null, false)
+            ->assertHasErrors('bukti_ssrd')
+            ->assertSee('Gagal mengunggah bukti SSRD.');
     }
 
     public function test_operator_sees_all_records_for_their_assigned_market(): void
