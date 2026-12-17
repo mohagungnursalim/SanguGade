@@ -570,10 +570,7 @@
                                     wire:model.defer="nama_pasar"
                                     type="text"
                                     placeholder="Masukkan nama pasar..."
-                                    class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
-                                           bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                                           placeholder-gray-400 dark:placeholder-gray-500"
+                                    class="w-full px-3 py-2 text-sm rounded-lg text-gray-900 dark:text-white border placeholder-gray-400 dark:placeholder-gray-500 @error('nama_pasar') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                                 />
                                 @error('nama_pasar')
                                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -585,7 +582,7 @@
                                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Foto Pasar</label>
 
                                {{-- Dropzone Create --}}
-                                <div class="relative border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-4 text-center hover:border-blue-400 transition">
+                                <div class="relative border-2 border-dashed rounded-lg p-4 text-center transition @error('image') border-red-500 bg-red-50 dark:bg-red-950/30 @else border-gray-300 dark:border-gray-600 hover:border-blue-400 @enderror">
                                     <input
                                         type="file"
                                         accept="image/*"
@@ -684,9 +681,7 @@
                                     min="1900"
                                     max="{{ date('Y') }}"
                                     placeholder="cth. 2005"
-                                    class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 placeholder:text-gray-400 rounded-lg
-                                           bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    class="w-full px-3 py-2 text-sm placeholder:text-gray-400 rounded-lg text-gray-900 dark:text-white border @error('tahun_pembangunan') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                                 />
                                 @error('tahun_pembangunan')
                                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -702,9 +697,7 @@
                                     step="0.01"
                                     min="0"
                                     placeholder="cth. 1500.50"
-                                    class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 placeholder:text-gray-400 rounded-lg
-                                           bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    class="w-full px-3 py-2 text-sm placeholder:text-gray-400 rounded-lg text-gray-900 dark:text-white border @error('luas_lahan') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                                 />
                                 @error('luas_lahan')
                                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -742,9 +735,7 @@
                                     wire:model.defer="kecamatan"
                                     type="text"
                                     placeholder="Kecamatan..."
-                                    class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 placeholder:text-gray-400 rounded-lg
-                                           bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    class="w-full px-3 py-2 text-sm placeholder:text-gray-400 rounded-lg text-gray-900 dark:text-white border @error('kecamatan') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                                 />
                                 @error('kecamatan')
                                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -759,9 +750,7 @@
                                     wire:model.defer="kelurahan"
                                     type="text"
                                     placeholder="Kelurahan..."
-                                    class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 placeholder:text-gray-400 rounded-lg
-                                           bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    class="w-full px-3 py-2 text-sm placeholder:text-gray-400 rounded-lg text-gray-900 dark:text-white border @error('kelurahan') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                                 />
                                 @error('kelurahan')
                                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -774,9 +763,7 @@
                                 </label>
                                 <select
                                     wire:model.defer="status_pasar"
-                                    class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
-                                        bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                        focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    class="w-full px-3 py-2 text-sm rounded-lg text-gray-900 dark:text-white border @error('status_pasar') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror">
                                     <option value="harian">Harian</option>
                                     <option value="mingguan">Mingguan</option>
                                 </select>
@@ -819,12 +806,7 @@
                                         wire:model.defer="{{ $field }}"
                                         type="number"
                                         min="0"
-                                        class="block w-full h-11 px-3 text-sm text-center
-                                            border border-gray-300 dark:border-gray-600
-                                            rounded-xl bg-white dark:bg-gray-700
-                                            text-gray-900 dark:text-white
-                                            focus:ring-2 focus:ring-blue-500
-                                            focus:border-blue-500">
+                                        class="block w-full h-11 px-3 text-sm text-center rounded-xl text-gray-900 dark:text-white border @error($field) border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror">
 
                                     @error($field)
                                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -860,10 +842,7 @@
                                     type="number"
                                     min="0"
                                     value="0"
-                                    class="w-full px-2 py-2 text-sm border rounded-lg text-center
-                                           bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                                           {{ $color === 'green' ? 'border-green-300 dark:border-green-700' : ($color === 'red' ? 'border-red-300 dark:border-red-700' : 'border-blue-300 dark:border-blue-700') }}"
+                                    class="w-full px-2 py-2 text-sm rounded-lg text-center text-gray-900 dark:text-white border focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error($field) border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 {{ $color === 'green' ? 'border-green-300 dark:border-green-700' : ($color === 'red' ? 'border-red-300 dark:border-red-700' : 'border-blue-300 dark:border-blue-700') }} @enderror"
                                 />
                                 @error($field)
                                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -892,9 +871,7 @@
                                     type="number"
                                     min="0"
                                     value="0"
-                                    class="w-full px-2 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
-                                           bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent text-center"
+                                    class="w-full px-2 py-2 text-sm rounded-lg text-center text-gray-900 dark:text-white border @error($field) border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                                 />
                                 @error($field)
                                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -959,9 +936,7 @@
                                     wire:model.defer="editNamaPasar"
                                     type="text"
                                     placeholder="Masukkan nama pasar..."
-                                    class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
-                                           bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    class="w-full px-3 py-2 text-sm rounded-lg text-gray-900 dark:text-white border @error('editNamaPasar') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                                 />
                                 @error('editNamaPasar')
                                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -982,7 +957,7 @@
                                 @endif
 
                                {{-- Dropzone Edit --}}
-                                <div class="relative border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-4 text-center hover:border-amber-400 transition">
+                                <div class="relative border-2 border-dashed rounded-lg p-4 text-center transition @error('editImage') border-red-500 bg-red-50 dark:bg-red-950/30 @else border-gray-300 dark:border-gray-600 hover:border-amber-400 @enderror">
                                     <input
                                         type="file"
                                         accept="image/*"
@@ -1081,9 +1056,7 @@
                                     min="1900"
                                     max="{{ date('Y') }}"
                                     placeholder="cth. 2005"
-                                    class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 placeholder:text-gray-400 rounded-lg
-                                           bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    class="w-full px-3 py-2 text-sm placeholder:text-gray-400 rounded-lg text-gray-900 dark:text-white border @error('editTahunPembangunan') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                                 />
                                 @error('editTahunPembangunan')
                                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -1099,9 +1072,7 @@
                                     step="0.01"
                                     min="0"
                                     placeholder="cth. 1500.50"
-                                    class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
-                                           bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    class="w-full px-3 py-2 text-sm rounded-lg text-gray-900 dark:text-white border @error('editLuasLahan') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                                 />
                                 @error('editLuasLahan')
                                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -1139,9 +1110,7 @@
                                     wire:model.defer="editKecamatan"
                                     type="text"
                                     placeholder="Kecamatan..."
-                                    class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
-                                           bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    class="w-full px-3 py-2 text-sm rounded-lg text-gray-900 dark:text-white border @error('editKecamatan') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                                 />
                                 @error('editKecamatan')
                                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -1156,9 +1125,7 @@
                                     wire:model.defer="editKelurahan"
                                     type="text"
                                     placeholder="Kelurahan..."
-                                    class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
-                                           bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    class="w-full px-3 py-2 text-sm rounded-lg text-gray-900 dark:text-white border @error('editKelurahan') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                                 />
                                 @error('editKelurahan')
                                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -1171,9 +1138,7 @@
                                 </label>
                                 <select
                                     wire:model.defer="editStatusPasar"
-                                    class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
-                                           bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    class="w-full px-3 py-2 text-sm rounded-lg text-gray-900 dark:text-white border @error('editStatusPasar') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                                 >
                                     <option value="harian">Harian</option>
                                     <option value="mingguan">Mingguan</option>
@@ -1208,9 +1173,7 @@
                                     wire:model.defer="{{ $field }}"
                                     type="number"
                                     min="0"
-                                    class="block w-full h-11 px-3 text-sm text-center border border-gray-300 dark:border-gray-600
-                                           rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    class="block w-full h-11 px-3 text-sm text-center rounded-xl text-gray-900 dark:text-white border @error($field) border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                                 />
                                 @error($field)
                                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -1240,10 +1203,7 @@
                                     wire:model.defer="{{ $field }}"
                                     type="number"
                                     min="0"
-                                    class="w-full px-2 py-2 text-sm border rounded-lg text-center
-                                           bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                                           {{ $color === 'green' ? 'border-green-300 dark:border-green-700' : ($color === 'red' ? 'border-red-300 dark:border-red-700' : 'border-blue-300 dark:border-blue-700') }}"
+                                    class="w-full px-2 py-2 text-sm rounded-lg text-center text-gray-900 dark:text-white border focus:ring-2 focus:ring-blue-500 focus:border-blue-500 @error($field) border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 {{ $color === 'green' ? 'border-green-300 dark:border-green-700' : ($color === 'red' ? 'border-red-300 dark:border-red-700' : 'border-blue-300 dark:border-blue-700') }} @enderror"
                                 />
                                 @error($field)
                                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -1272,9 +1232,7 @@
                                     type="number"
                                     min="0"
                                     value="0"
-                                    class="w-full px-2 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
-                                           bg-white dark:bg-gray-700 text-gray-900 dark:text-white
-                                           focus:ring-2 focus:ring-blue-500 focus:border-transparent text-center"
+                                    class="w-full px-2 py-2 text-sm rounded-lg text-center text-gray-900 dark:text-white border @error($field) border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-blue-500 focus:border-blue-500 @enderror"
                                 />
                                 @error($field)
                                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>

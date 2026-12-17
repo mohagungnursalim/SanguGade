@@ -573,7 +573,7 @@
                                 </label>
                                 <select
                                     wire:model.defer="pasar_id"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('pasar_id') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-emerald-500 focus:border-emerald-500 @enderror"
                                 >
                                     <option value="">-- Pilih Pasar --</option>
                                     @foreach ($pasars as $p)
@@ -593,7 +593,7 @@
                                     type="number"
                                     min="1900"
                                     max="{{ date('Y') + 5 }}"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('tahun_ssrd') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-emerald-500 focus:border-emerald-500 @enderror"
                                 />
                                 @error('tahun_ssrd') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                             </div>
@@ -607,7 +607,7 @@
                                     wire:model.defer="no_rekening_bank"
                                     type="text" value="2501300007827"
                                     placeholder="2501300007827"
-                                    disabled class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 disabled:bg-gray-200 disabled:text-gray-500
+                                    disabled class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('no_rekening_bank') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-emerald-500 focus:border-emerald-500 @enderror disabled:bg-gray-200 disabled:text-gray-500
                                             disabled:cursor-not-allowed
                                             dark:disabled:bg-gray-600 dark:disabled:text-gray-400"
                                 />
@@ -624,7 +624,7 @@
                                     type="text"
                                     readonly
                                     placeholder="Contoh: 0045/SSRD/2026"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 read-only:cursor-default"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('nomor_urut_ssrd') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-emerald-500 focus:border-emerald-500 @enderror read-only:cursor-default"
                                 />
                                 <p class="mt-1 text-[10px] text-gray-500 dark:text-gray-400">Nomor akan dibuat otomatis berdasarkan pasar dan tahun SSRD.</p>
                                 @error('nomor_urut_ssrd') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
@@ -648,7 +648,7 @@
                                     wire:model.defer="masa_retribusi"
                                     type="text"
                                     placeholder="Contoh: Januari 2026 / Triwulan I"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('masa_retribusi') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-emerald-500 focus:border-emerald-500 @enderror"
                                 />
                                 @error('masa_retribusi') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                             </div>
@@ -663,7 +663,7 @@
                                     type="number"
                                     min="1900"
                                     max="{{ date('Y') + 5 }}"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('tahun_retribusi') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-emerald-500 focus:border-emerald-500 @enderror"
                                 />
                                 @error('tahun_retribusi') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                             </div>
@@ -678,10 +678,7 @@
                                         type="text"
                                         placeholder="01.02.2002"
                                         disabled
-                                        class="w-full px-3 py-2 text-xs border border-gray-300
-                                            dark:border-gray-600 rounded-lg
-                                            bg-white dark:bg-gray-700
-                                            text-gray-900 dark:text-white
+                                        class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('nomor_ayat') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 @enderror
                                             disabled:bg-gray-200 disabled:text-gray-500
                                             disabled:cursor-not-allowed
                                             dark:disabled:bg-gray-600 dark:disabled:text-gray-400">
@@ -695,7 +692,7 @@
                                 </label>
                                 <select
                                     wire:model.defer="jenis_retribusi"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 font-semibold"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border font-semibold @error('jenis_retribusi') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-emerald-500 focus:border-emerald-500 @enderror"
                                 >
                                     <option value="SKRD">SKRD (Surat Ketetapan Retribusi Daerah)</option>
                                     <option value="SKRDT">SKRDT (Surat Ketetapan Retribusi Daerah Tambahan)</option>
@@ -734,7 +731,7 @@
                                         x-model.number="formCreate.jumlah"
                                         @input="onJumlahChange('create')"
                                         placeholder="0"
-                                        class="w-full pl-10 pr-4 py-2 text-sm font-bold border border-emerald-300 dark:border-emerald-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                                        class="w-full pl-10 pr-4 py-2 text-sm font-bold rounded-lg text-gray-900 dark:text-white border @error('jumlah_retribusi') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-800 border-emerald-300 dark:border-emerald-700 focus:ring-emerald-500 focus:border-emerald-500 @enderror"
                                     />
                                 </div>
                                 @error('jumlah_retribusi') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
@@ -763,7 +760,7 @@
                                 <input
                                     wire:model.defer="tanggal_penyetoran"
                                     type="date"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('tanggal_penyetoran') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-emerald-500 focus:border-emerald-500 @enderror"
                                 />
                                 @error('tanggal_penyetoran') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                             </div>
@@ -777,7 +774,7 @@
                                     wire:model.defer="nama_penyetor"
                                     type="text"
                                     placeholder="Nama jelas penyetor"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('nama_penyetor') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-emerald-500 focus:border-emerald-500 @enderror"
                                 />
                                 @error('nama_penyetor') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                             </div>
@@ -791,7 +788,7 @@
                                     wire:model.defer="petugas_bank"
                                     type="text"
                                     placeholder="Nama teller / petugas bank"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('petugas_bank') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-emerald-500 focus:border-emerald-500 @enderror"
                                 />
                                 @error('petugas_bank') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                             </div>
@@ -799,7 +796,7 @@
                             {{-- Bukti SSRD --}}
                             <div class="sm:col-span-3">
                                 <label class="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Foto Bukti SSRD/Setoran Bank</label>
-                                <div class="relative border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-4 text-center hover:border-emerald-400 transition">
+                                <div class="relative border-2 border-dashed rounded-lg p-4 text-center transition @error('bukti_ssrd') border-red-500 bg-red-50 dark:bg-red-950/30 @else border-gray-300 dark:border-gray-600 hover:border-emerald-400 @enderror">
                                     <input
                                         type="file"
                                         accept="image/jpeg,image/png,image/webp"
@@ -907,7 +904,7 @@
 
                                 <select
                                     x-model="keterangan"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('keterangan') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-emerald-500 focus:border-emerald-500 @enderror"
                                 >
                                     <option value="">--Pilih Keterangan--</option>
                                     <option value="Ret. Harian">Ret. Harian</option>
@@ -922,7 +919,7 @@
                                         wire:model.defer="keterangan_lainnya"
                                         rows="3"
                                         placeholder="Tuliskan keterangan lainnya..."
-                                        class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500"
+                                        class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('keterangan_lainnya') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-emerald-500 focus:border-emerald-500 @enderror"
                                     ></textarea>
 
                                     @error('keterangan_lainnya')
@@ -987,7 +984,7 @@
                                 </label>
                                 <select
                                     wire:model.defer="edit_pasar_id"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('edit_pasar_id') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-amber-500 focus:border-amber-500 @enderror"
                                 >
                                     <option value="">-- Pilih Pasar --</option>
                                     @foreach ($pasars as $p)
@@ -1006,7 +1003,7 @@
                                     type="number"
                                     min="1900"
                                     max="{{ date('Y') + 5 }}"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('edit_tahun_ssrd') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-amber-500 focus:border-amber-500 @enderror"
                                 />
                                 @error('edit_tahun_ssrd') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                             </div>
@@ -1019,7 +1016,7 @@
                                     wire:model.defer="edit_no_rekening_bank"
                                     type="text" value="2501300007827"
                                     placeholder="2501300007827"
-                                    disabled class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 disabled:bg-gray-200 disabled:text-gray-500
+                                    disabled class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('edit_no_rekening_bank') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-amber-500 focus:border-amber-500 @enderror disabled:bg-gray-200 disabled:text-gray-500
                                             disabled:cursor-not-allowed dark:disabled:bg-gray-600 dark:disabled:text-gray-400"
                                             
                                 />
@@ -1033,10 +1030,16 @@
                                 <input
                                     wire:model.defer="edit_nomor_urut_ssrd"
                                     type="text"
-                                    readonly
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500 read-only:cursor-default"
+                                    @if (!auth()->user()->hasRole('admin')) readonly @endif
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('edit_nomor_urut_ssrd') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-amber-500 focus:border-amber-500 @enderror read-only:cursor-default"
                                 />
-                                <p class="mt-1 text-[10px] text-gray-500 dark:text-gray-400">Nomor diambil dari data yang sudah tersimpan.</p>
+                                <p class="mt-1 text-[10px] text-gray-500 dark:text-gray-400">
+                                    @if (auth()->user()->hasRole('admin'))
+                                        Nomor SSRD dapat diubah oleh admin.
+                                    @else
+                                        Nomor SSRD digenerate otomatis dan hanya dapat diubah admin.
+                                    @endif
+                                </p>
                                 @error('edit_nomor_urut_ssrd') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                             </div>
                         </div>
@@ -1056,7 +1059,7 @@
                                 <input
                                     wire:model.defer="edit_masa_retribusi"
                                     type="text"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('edit_masa_retribusi') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-amber-500 focus:border-amber-500 @enderror"
                                 />
                                 @error('edit_masa_retribusi') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                             </div>
@@ -1070,7 +1073,7 @@
                                     type="number"
                                     min="1900"
                                     max="{{ date('Y') + 5 }}"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('edit_tahun_retribusi') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-amber-500 focus:border-amber-500 @enderror"
                                 />
                                 @error('edit_tahun_retribusi') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                             </div>
@@ -1084,7 +1087,7 @@
                                     type="text"
                                    value="01.02.2002"
                                     placeholder="01.02.2002"
-                                    disabled class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-emerald-500 disabled:bg-gray-200 disabled:text-gray-500
+                                    disabled class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('edit_nomor_ayat') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-amber-500 focus:border-amber-500 @enderror disabled:bg-gray-200 disabled:text-gray-500
                                             disabled:cursor-not-allowed
                                             dark:disabled:bg-gray-600 dark:disabled:text-gray-400"
                                 />
@@ -1097,7 +1100,7 @@
                                 </label>
                                 <select
                                     wire:model.defer="edit_jenis_retribusi"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500 font-semibold"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border font-semibold @error('edit_jenis_retribusi') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-amber-500 focus:border-amber-500 @enderror"
                                 >
                                     <option value="SKRD">SKRD (Surat Ketetapan Retribusi Daerah)</option>
                                     <option value="SKRDT">SKRDT (Surat Ketetapan Retribusi Daerah Tambahan)</option>
@@ -1136,7 +1139,7 @@
                                         x-model.number="formEdit.jumlah"
                                         @input="onJumlahChange('edit')"
                                         placeholder="0"
-                                        class="w-full pl-10 pr-4 py-2 text-sm font-bold border border-amber-300 dark:border-amber-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
+                                        class="w-full pl-10 pr-4 py-2 text-sm font-bold rounded-lg text-gray-900 dark:text-white border @error('edit_jumlah_retribusi') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-800 border-amber-300 dark:border-amber-700 focus:ring-amber-500 focus:border-amber-500 @enderror"
                                     />
                                 </div>
                                 @error('edit_jumlah_retribusi') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
@@ -1163,7 +1166,7 @@
                                 <input
                                     wire:model.defer="edit_tanggal_penyetoran"
                                     type="date"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('edit_tanggal_penyetoran') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-amber-500 focus:border-amber-500 @enderror"
                                 />
                                 @error('edit_tanggal_penyetoran') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                             </div>
@@ -1175,7 +1178,7 @@
                                 <input
                                     wire:model.defer="edit_nama_penyetor"
                                     type="text"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('edit_nama_penyetor') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-amber-500 focus:border-amber-500 @enderror"
                                 />
                                 @error('edit_nama_penyetor') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                             </div>
@@ -1187,7 +1190,7 @@
                                 <input
                                     wire:model.defer="edit_petugas_bank"
                                     type="text"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('edit_petugas_bank') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-amber-500 focus:border-amber-500 @enderror"
                                 />
                                 @error('edit_petugas_bank') <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p> @enderror
                             </div>
@@ -1211,7 +1214,7 @@
                                     </button>
                                     <p class="text-xs text-gray-500 dark:text-gray-400">Foto saat ini. Unggah file baru untuk menggantinya.</p>
                                 </div>
-                                <div class="relative border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-4 text-center hover:border-amber-400 transition">
+                                <div class="relative border-2 border-dashed rounded-lg p-4 text-center transition @error('edit_bukti_ssrd') border-red-500 bg-red-50 dark:bg-red-950/30 @else border-gray-300 dark:border-gray-600 hover:border-amber-400 @enderror">
                                     <input
                                         type="file"
                                         accept="image/jpeg,image/png,image/webp"
@@ -1312,7 +1315,7 @@
 
                                 <select
                                     x-model="keterangan"
-                                    class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500">
+                                    class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('edit_keterangan') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-amber-500 focus:border-amber-500 @enderror">
                                     <option value="">--Pilih Keterangan--</option>
                                     <option value="Ret. Harian">Ret. Harian</option>
                                     <option value="Ret. Sewa Tempat Kios">Ret. Sewa Tempat Kios</option>
@@ -1326,7 +1329,7 @@
                                         wire:model.defer="edit_keterangan_lainnya"
                                         rows="3"
                                         placeholder="Tuliskan keterangan lainnya..."
-                                        class="w-full px-3 py-2 text-xs border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-500"
+                                        class="w-full px-3 py-2 text-xs rounded-lg text-gray-900 dark:text-white border @error('edit_keterangan_lainnya') border-red-500 bg-red-50 dark:bg-red-950/30 focus:ring-red-500 focus:border-red-500 @else bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 focus:ring-amber-500 focus:border-amber-500 @enderror"
                                     ></textarea>
                                     @error('edit_keterangan_lainnya')
                                         <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
