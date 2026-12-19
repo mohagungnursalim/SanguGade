@@ -492,8 +492,8 @@
                     </button>
                 @endif
 
-                <span class="text-[10px] text-gray-400">
-                    Menampilkan {{ $ssrdList->count() }} dari {{ $totalTransaksiFiltered }} data
+                <span class="text-[11px] text-gray-500 dark:text-gray-400">
+                    Menampilkan <span class="font-semibold text-gray-700 dark:text-gray-300">{{ $ssrdList->count() }}</span> dari <span class="font-semibold text-gray-700 dark:text-gray-300">{{ $totalTransaksiFiltered }}</span> data
                 </span>
             </div>
         </div>
