@@ -464,10 +464,9 @@
         </div>
 
        {{-- Load More --}}
-        @if ($hasMorePages)
-            <div class="px-4 py-4 border-t border-gray-200 dark:border-gray-700">
-                <div class="flex flex-col items-center gap-2">
-
+        <div class="px-4 py-4 border-t border-gray-200 dark:border-gray-700">
+            <div class="flex flex-col items-center gap-2">
+                @if ($hasMorePages)
                     <button
                         type="button"
                         wire:click="loadMore"
@@ -491,14 +490,13 @@
                             Memuat Data...
                         </span>
                     </button>
+                @endif
 
-                    <span class="text-[10px] text-gray-400">
-                        Menampilkan {{ $ssrdList->count() }} data
-                    </span>
-
-                </div>
+                <span class="text-[10px] text-gray-400">
+                    Menampilkan {{ $ssrdList->count() }} dari {{ $totalTransaksiFiltered }} data
+                </span>
             </div>
-        @endif
+        </div>
     </div>
     @else
     <div class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200">
