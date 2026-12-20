@@ -3,13 +3,18 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Livewire\WithFileUploads;
 use Livewire\Volt\Component;
 
 new class extends Component
 {
+    use WithFileUploads;
+
     public string $name = '';
     public string $email = '';
+    public $photo = null;
 
     /**
      * Mount the component.
@@ -50,7 +55,44 @@ new class extends Component
 
         $user->save();
 
+        $this->name = $user->name;
+        $this->email = $user->email;
+
         $this->dispatch('profile-updated', name: $user->name);
+    }
+
+    public function updatedPhoto(): void
+    {
+        if (! $this->photo) {
+            return;
+        }
+
+        $this->validate([
+            'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ], [
+            'photo.required' => 'Pilih foto profil terlebih dahulu.',
+            'photo.image' => 'File harus berupa gambar.',
+            'photo.mimes' => 'Foto harus berformat JPG, PNG, atau WebP.',
+            'photo.max' => 'Ukuran foto tidak boleh lebih dari 2 MB.',
+        ]);
+
+        $user = Auth::user();
+        $oldPhotoPath = $user->profile_photo_path;
+        $newPhotoPath = $this->photo->store('profile-photos', 'public');
+
+        if (! $newPhotoPath) {
+            throw new \RuntimeException('Foto profil gagal disimpan.');
+        }
+
+        $user->profile_photo_path = $newPhotoPath;
+        $user->save();
+
+        if ($oldPhotoPath && ! Storage::disk('public')->delete($oldPhotoPath)) {
+            throw new \RuntimeException('Foto profil lama gagal dihapus.');
+        }
+
+        $this->photo = null;
+        $this->dispatch('profile-photo-updated', url: $user->profile_photo_url);
     }
 
     /**
@@ -79,9 +121,46 @@ new class extends Component
         </h2>
 
         <p class="mt-1 text-sm text-gray-600">
-            Perbarui nama dan alamat email akun Anda.
+            Perbarui foto, nama, dan alamat email akun Anda.
         </p>
     </header>
+
+    <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div class="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-100 text-3xl font-semibold uppercase text-gray-500 dark:bg-gray-700 dark:text-gray-300">
+            @if ($photo)
+                <img src="{{ $photo->temporaryUrl() }}" alt="Preview foto profil" class="h-full w-full object-cover">
+            @elseif (Auth::user()->profile_photo_url)
+                <img src="{{ Auth::user()->profile_photo_url }}" alt="Foto profil {{ Auth::user()->name }}" class="h-full w-full object-cover">
+            @else
+                {{ substr(Auth::user()->name, 0, 1) }}
+            @endif
+        </div>
+
+        <div class="space-y-2">
+            <label for="profile-photo" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                Foto Profil
+            </label>
+            <input
+                wire:model="photo"
+                id="profile-photo"
+                name="photo"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-1.5 text-sm text-gray-700 shadow-sm transition focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-emerald-200 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100 dark:border-gray-600 dark:bg-gray-700/50 dark:text-gray-300 dark:file:border-emerald-800 dark:file:bg-emerald-900/40 dark:file:text-emerald-300"
+            >
+            <p class="text-xs text-gray-500 dark:text-gray-400">JPG, PNG, atau WebP. Maksimal 2 MB.</p>
+            <x-input-error class="mt-2" :messages="$errors->get('photo')" />
+
+            <div class="flex items-center gap-3">
+                <span wire:loading wire:target="photo" class="inline-flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400" role="status" aria-live="polite">
+                    <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Mengunggah & menyimpan foto...
+                </span>
+                <x-action-message on="profile-photo-updated">
+                    Foto profil berhasil diperbarui.
+                </x-action-message>
+            </div>
+        </div>
+    </div>
 
     <form wire:submit="updateProfileInformation" class="mt-6 space-y-6">
         <div>
@@ -115,7 +194,19 @@ new class extends Component
         </div>
 
         <div class="flex items-center gap-4">
-            <x-primary-button>Simpan</x-primary-button>
+            <button
+                type="submit"
+                wire:loading.attr="disabled"
+                wire:target="updateProfileInformation"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-md shadow transition disabled:opacity-70 disabled:cursor-not-allowed min-w-[120px]"
+            >
+                <span wire:loading.remove wire:target="updateProfileInformation">
+                    <i class="fas fa-save mr-1"></i> Simpan
+                </span>
+                <span wire:loading wire:target="updateProfileInformation" class="inline-flex items-center justify-center gap-2" role="status" aria-live="polite">
+                    <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Menyimpan...
+                </span>
+            </button>
 
             <x-action-message class="me-3" on="profile-updated">
                 Perubahan berhasil disimpan.

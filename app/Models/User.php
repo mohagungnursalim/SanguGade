@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -11,8 +12,8 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, HasRoles;
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, HasRoles, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -24,7 +25,15 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'profile_photo_path',
     ];
+
+    public function getProfilePhotoUrlAttribute(): ?string
+    {
+        return $this->profile_photo_path
+            ? '/storage/'.$this->profile_photo_path
+            : null;
+    }
 
     /**
      * Relasi ke Pasar yang dimounting ke user ini
@@ -36,7 +45,7 @@ class User extends Authenticatable
 
     public function isOnline(): bool
     {
-        return Cache::has('user-online:' . $this->id);
+        return Cache::has('user-online:'.$this->id);
     }
 
     public function lastSeenLabel(): string
@@ -45,11 +54,11 @@ class User extends Authenticatable
             return 'Sedang online';
         }
 
-        if (!$this->last_seen_at) {
+        if (! $this->last_seen_at) {
             return 'Belum pernah terlihat';
         }
 
-        return 'Terakhir dilihat ' . $this->last_seen_at->diffForHumans();
+        return 'Terakhir dilihat '.$this->last_seen_at->diffForHumans();
     }
 
     /**

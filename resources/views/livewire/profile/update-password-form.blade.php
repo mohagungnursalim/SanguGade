@@ -118,7 +118,19 @@ new class extends Component
         </div>
 
         <div class="flex items-center gap-4">
-            <x-primary-button>Simpan</x-primary-button>
+            <button
+                type="submit"
+                wire:loading.attr="disabled"
+                wire:target="updatePassword"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-md shadow transition disabled:opacity-70 disabled:cursor-not-allowed min-w-[120px]"
+            >
+                <span wire:loading.remove wire:target="updatePassword">
+                    <i class="fas fa-save mr-1"></i> Simpan
+                </span>
+                <span wire:loading wire:target="updatePassword" class="inline-flex items-center justify-center gap-2" role="status" aria-live="polite">
+                    <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Menyimpan...
+                </span>
+            </button>
 
             <x-action-message class="me-3" on="password-updated">
                 Kata sandi berhasil diperbarui.
