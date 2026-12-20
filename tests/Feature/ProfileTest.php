@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Volt\Volt;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -44,6 +47,71 @@ class ProfileTest extends TestCase
         $this->assertSame('Test User', $user->name);
         $this->assertSame('test@example.com', $user->email);
         $this->assertNull($user->email_verified_at);
+    }
+
+    public function test_profile_photo_can_be_uploaded_and_replaced(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $component = Volt::test('profile.update-profile-information-form')
+            ->set('photo', UploadedFile::fake()->image('profile.jpg'));
+
+        preg_match('/<button\b[^>]*wire:click="updateProfilePhoto"[^>]*>/', $component->html(), $saveButton);
+        $this->assertNotEmpty($saveButton);
+        $this->assertStringNotContainsString(' disabled', $saveButton[0]);
+
+        $component
+            ->assertSee('Preview foto profil')
+            ->call('updateProfilePhoto')
+            ->assertHasNoErrors()
+            ->assertDispatched('profile-photo-updated');
+
+        $firstPhotoPath = $user->refresh()->profile_photo_path;
+        $this->assertNotNull($firstPhotoPath);
+        Storage::disk('public')->assertExists($firstPhotoPath);
+
+        Volt::test('profile.update-profile-information-form')
+            ->set('photo', UploadedFile::fake()->image('new-profile.png'))
+            ->call('updateProfilePhoto')
+            ->assertHasNoErrors();
+
+        $newPhotoPath = $user->refresh()->profile_photo_path;
+        $this->assertNotSame($firstPhotoPath, $newPhotoPath);
+        Storage::disk('public')->assertMissing($firstPhotoPath);
+        Storage::disk('public')->assertExists($newPhotoPath);
+        $this->assertStringContainsString($newPhotoPath, $user->profile_photo_url);
+    }
+
+    public function test_profile_photo_is_rendered_in_the_navbar_and_user_list(): void
+    {
+        Storage::fake('public');
+        $photoPath = UploadedFile::fake()->image('profile.jpg')->store('profile-photos', 'public');
+        $user = User::factory()->create(['profile_photo_path' => $photoPath]);
+
+        $photoUrl = '/storage/'.$photoPath;
+
+        $this->withServerVariables([
+            'HTTP_HOST' => '127.0.0.1:8000',
+            'SERVER_PORT' => '8000',
+        ])->actingAs($user)
+            ->get('/dashboard/profile')
+            ->assertOk()
+            ->assertSee($photoUrl);
+
+        Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'operator', 'guard_name' => 'web']);
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $user->assignRole('operator');
+
+        $this->actingAs($admin)
+            ->get(route('dashboard.users.index'))
+            ->assertOk()
+            ->assertSee($photoUrl);
+
+        Storage::disk('public')->assertExists($photoPath);
     }
 
     public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void

@@ -1,4 +1,8 @@
-<nav class="fixed top-0 z-50 w-full bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+<nav
+    x-data="{ profilePhotoUrl: @js(Auth::user()->profile_photo_url) }"
+    x-on:profile-photo-updated.window="profilePhotoUrl = $event.detail.url"
+    class="fixed top-0 z-50 w-full bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700"
+>
     <div class="px-3 py-3 lg:px-5 lg:pl-3">
         <div class="flex items-center justify-between">
             <div class="flex items-center justify-start rtl:justify-end">
@@ -41,8 +45,10 @@
                             class="flex items-center justify-center rounded-full bg-gradient-to-br from-[#d9231f] via-[#29166f] to-[#00843d] p-2 text-sm shadow-md ring-2 ring-white/70 transition hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-purple-300 dark:ring-gray-700 dark:focus:ring-purple-500"
                             aria-expanded="false" data-dropdown-toggle="dropdown-user">
                             <span class="sr-only">Open user menu</span>
-                            <svg class="h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                                fill="currentColor" aria-hidden="true">
+                            <img x-show="profilePhotoUrl" x-bind:src="profilePhotoUrl"
+                                alt="Foto profil {{ Auth::user()->name }}" class="h-7 w-7 rounded-full object-cover">
+                            <svg x-show="!profilePhotoUrl" class="h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                 <path
                                     d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.42 0-8 2.24-8 5v3h16v-3c0-2.76-3.58-5-8-5Z" />
                             </svg>
@@ -50,9 +56,11 @@
                     </div>
                     <div class="z-50 hidden my-4 w-72 overflow-hidden rounded-2xl border border-gray-100 bg-white text-base shadow-xl shadow-gray-900/10 dark:border-gray-600 dark:bg-gray-700" id="dropdown-user">
                         <div class="bg-gradient-to-br from-[#d9231f] via-[#29166f] to-[#00843d] px-5 py-5 text-white">
-                            <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/20 ring-1 ring-white/40">
-                                <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                                    fill="currentColor" aria-hidden="true">
+                            <div class="mb-3 flex h-11 w-11 items-center justify-center overflow-hidden rounded-full bg-white/20 ring-1 ring-white/40">
+                                <img x-show="profilePhotoUrl" x-bind:src="profilePhotoUrl"
+                                    alt="Foto profil {{ Auth::user()->name }}" class="h-full w-full object-cover">
+                                <svg x-show="!profilePhotoUrl" class="h-6 w-6" xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                     <path
                                         d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.42 0-8 2.24-8 5v3h16v-3c0-2.76-3.58-5-8-5Z" />
                                 </svg>

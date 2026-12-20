@@ -59,8 +59,12 @@
                 <tr class="hover:bg-gray-50 dark:hover:bg-gray-750 transition">
                     <td class="px-4 py-3 font-medium text-gray-900 dark:text-white">
                         <div class="flex items-center gap-2">
-                            <div class="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 flex items-center justify-center font-bold text-[11px] uppercase">
-                                {{ substr($user->name, 0, 1) }}
+                            <div class="w-7 h-7 shrink-0 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 flex items-center justify-center font-bold text-[11px] uppercase overflow-hidden">
+                                @if ($user->profile_photo_url)
+                                    <img src="{{ $user->profile_photo_url }}" alt="Foto profil {{ $user->name }}" class="h-full w-full object-cover">
+                                @else
+                                    {{ substr($user->name, 0, 1) }}
+                                @endif
                             </div>
                             <span>{{ $user->name }}</span>
                         </div>
