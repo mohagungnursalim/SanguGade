@@ -23,6 +23,12 @@ class AnnouncementManager extends Component
 
     public array $selectedUsers = [];
 
+    public function removeImage(): void
+    {
+        $this->image = null;
+        $this->resetValidation('image');
+    }
+
     public function publish(): void
     {
         $this->authorizeAnnouncementAccess();

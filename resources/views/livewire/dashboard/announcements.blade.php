@@ -48,15 +48,103 @@
         </fieldset>
 
         <div class="grid gap-5 md:grid-cols-2">
-            <div>
+            <div x-data="{
+                isUploadingImage: false,
+                imageUploadProgress: 0,
+                selectedImagePreview: null,
+                originalImageSize: '',
+                compressedImageSize: '',
+                clearImagePreview() {
+                    if (this.selectedImagePreview) URL.revokeObjectURL(this.selectedImagePreview);
+                    this.selectedImagePreview = null;
+                    this.originalImageSize = '';
+                    this.compressedImageSize = '';
+                }
+            }" x-on:announcement-form-reset.window="clearImagePreview()">
                 <label for="image" class="mb-2 block text-sm font-medium text-gray-900 dark:text-white">
                     Gambar pendukung (opsional)
                 </label>
-                <input id="image" type="file" wire:model="image" accept="image/*"
-                    class="block w-full cursor-pointer rounded-lg border border-gray-300 bg-gray-50 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300">
-                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Maksimal 5 MB.</p>
+                <div class="relative rounded-lg border-2 border-dashed border-gray-300 p-4 text-center transition hover:border-green-500 dark:border-gray-600">
+                    <input id="image" type="file" accept="image/jpeg,image/png,image/webp"
+                        x-on:change="
+                            (async () => {
+                                const file = $event.target.files[0];
+                                const input = $event.target;
+                                if (!file) return;
+
+                                if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                                    input.value = '';
+                                    $dispatch('notify', { type: 'error', message: 'File harus berupa gambar JPG, PNG, atau WEBP.' });
+                                    return;
+                                }
+                                if (file.size > 5 * 1024 * 1024) {
+                                    input.value = '';
+                                    $dispatch('notify', { type: 'error', message: 'Ukuran gambar maksimal 5 MB.' });
+                                    return;
+                                }
+
+                                isUploadingImage = true;
+                                imageUploadProgress = 0;
+                                try {
+                                    clearImagePreview();
+                                    originalImageSize = formatAnnouncementFileSize(file.size);
+                                    const compressedFile = await compressAnnouncementImage(file);
+                                    compressedImageSize = formatAnnouncementFileSize(compressedFile.size);
+                                    selectedImagePreview = URL.createObjectURL(compressedFile);
+
+                                    $wire.upload('image', compressedFile, () => {
+                                        isUploadingImage = false;
+                                        input.value = '';
+                                    }, () => {
+                                        isUploadingImage = false;
+                                        imageUploadProgress = 0;
+                                        input.value = '';
+                                        clearImagePreview();
+                                        $dispatch('notify', { type: 'error', message: 'Gagal mengunggah gambar pengumuman.' });
+                                    }, (event) => {
+                                        imageUploadProgress = event.detail.progress;
+                                    });
+                                } catch (error) {
+                                    isUploadingImage = false;
+                                    imageUploadProgress = 0;
+                                    input.value = '';
+                                    clearImagePreview();
+                                    $dispatch('notify', { type: 'error', message: 'Gagal memproses kompresi gambar.' });
+                                }
+                            })()
+                        "
+                        class="absolute inset-0 h-full w-full cursor-pointer opacity-0">
+                    <div x-show="!isUploadingImage">
+                        <i class="fa-solid fa-cloud-arrow-up mb-1 text-2xl text-gray-300 dark:text-gray-500" aria-hidden="true"></i>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">Klik untuk memilih gambar</p>
+                        <p class="text-[10px] text-gray-400 dark:text-gray-500">JPG, PNG, WEBP — maksimal 5 MB</p>
+                    </div>
+                    <div x-cloak x-show="isUploadingImage" class="flex items-center justify-center gap-2 py-2 text-sm text-green-700 dark:text-green-400">
+                        <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                        Mengunggah... <span x-text="imageUploadProgress"></span>%
+                    </div>
+                </div>
+                <div x-cloak x-show="isUploadingImage && imageUploadProgress > 0" class="mt-2 h-1.5 w-full rounded-full bg-gray-200 dark:bg-gray-700">
+                    <div class="h-1.5 rounded-full bg-green-600 transition-all duration-75"
+                        :style="'width:' + imageUploadProgress + '%'"></div>
+                </div>
+                <div x-cloak x-show="selectedImagePreview" class="mt-3 flex items-center gap-3">
+                    <img :src="selectedImagePreview" alt="Pratinjau gambar pengumuman"
+                        class="h-20 w-20 rounded-lg border border-gray-200 object-cover dark:border-gray-600">
+                    <div class="space-y-1">
+                        <div class="space-y-0.5 text-[11px] text-gray-600 dark:text-gray-300">
+                            <div>Asli: <span class="font-semibold" x-text="originalImageSize"></span></div>
+                            <div>Kompres: <span class="font-semibold text-green-700 dark:text-green-400" x-text="compressedImageSize"></span></div>
+                        </div>
+                        <button type="button" wire:click="removeImage"
+                            x-on:click="clearImagePreview(); $el.closest('div[x-data]').querySelector('input[type=file]').value = ''"
+                            x-bind:disabled="isUploadingImage"
+                            class="flex items-center gap-1 text-xs text-red-600 hover:text-red-700 disabled:opacity-50">
+                            <i class="fa-solid fa-trash" aria-hidden="true"></i> Hapus gambar
+                        </button>
+                    </div>
+                </div>
                 @error('image') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-                <div wire:loading wire:target="image" class="mt-1 text-sm text-gray-500">Mengunggah gambar...</div>
             </div>
 
             <div x-data="{ audioMode: 'upload' }">
@@ -84,6 +172,68 @@
                         Rekam suara
                     </span>
                 </div>
+
+                @push('scripts')
+                <script>
+                function formatAnnouncementFileSize(bytes) {
+                    if (!bytes || bytes <= 0) return '0 KB';
+                    return bytes < 1024 * 1024
+                        ? (bytes / 1024).toFixed(1) + ' KB'
+                        : (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+                }
+
+                function compressAnnouncementImage(file, maxWidth = 1600, maxHeight = 1600, quality = 0.8) {
+                    return new Promise((resolve, reject) => {
+                        const objectUrl = URL.createObjectURL(file);
+                        const image = new Image();
+
+                        image.onload = () => {
+                            URL.revokeObjectURL(objectUrl);
+                            let { width, height } = image;
+                            if (width > maxWidth || height > maxHeight) {
+                                const ratio = Math.min(maxWidth / width, maxHeight / height);
+                                width = Math.round(width * ratio);
+                                height = Math.round(height * ratio);
+                            }
+
+                            const canvas = document.createElement('canvas');
+                            canvas.width = width;
+                            canvas.height = height;
+                            const context = canvas.getContext('2d');
+                            if (!context) {
+                                resolve(file);
+                                return;
+                            }
+
+                            const outputType = file.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+                            if (file.type === 'image/png') {
+                                context.fillStyle = '#ffffff';
+                                context.fillRect(0, 0, width, height);
+                            }
+                            context.drawImage(image, 0, 0, width, height);
+                            canvas.toBlob((blob) => {
+                                if (!blob || blob.size >= file.size) {
+                                    resolve(file);
+                                    return;
+                                }
+                                const extension = outputType === 'image/webp' ? '.webp' : '.jpg';
+                                const baseName = file.name.replace(/\.[^/.]+$/, '');
+                                resolve(new File([blob], baseName + extension, {
+                                    type: outputType,
+                                    lastModified: Date.now(),
+                                }));
+                            }, outputType, quality);
+                        };
+
+                        image.onerror = () => {
+                            URL.revokeObjectURL(objectUrl);
+                            reject(new Error('Gagal memuat gambar untuk kompresi.'));
+                        };
+                        image.src = objectUrl;
+                    });
+                }
+                </script>
+                @endpush
 
                 <div x-show="audioMode === 'upload'">
                     <input id="audio" type="file" wire:model="audio" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/webm,.mp3,.wav,.ogg,.m4a,.webm"
