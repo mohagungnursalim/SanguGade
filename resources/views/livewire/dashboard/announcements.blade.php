@@ -1,8 +1,28 @@
 <div
-    x-data="{ deleteModalOpen: false, announcementToDelete: { id: null, message: '' } }"
+    x-data="{
+        deleteModalOpen: false,
+        announcementToDelete: { id: null, message: '' },
+        notify: { show: false, type: 'success', message: '', timer: null },
+        showNotify(detail) {
+            clearTimeout(this.notify.timer);
+            this.notify.type = detail.type ?? 'success';
+            this.notify.message = detail.message ?? '';
+            this.notify.show = true;
+            this.notify.timer = setTimeout(() => { this.notify.show = false; }, 3500);
+        }
+    }"
     x-on:keydown.escape.window="deleteModalOpen = false"
     x-on:announcement-form-reset.window="$el.querySelector('#image').value = ''; $el.querySelector('#audio').value = ''"
+    x-on:notify.window="showNotify($event.detail)"
     class="mx-auto max-w-4xl space-y-6">
+    <div x-cloak x-show="notify.show" x-transition
+        class="fixed right-5 top-5 z-[100] flex items-center gap-3 rounded-lg px-5 py-3 text-sm font-medium text-white shadow-lg"
+        :class="notify.type === 'success' ? 'bg-green-600' : 'bg-red-600'"
+        role="alert">
+        <i class="fa-solid" :class="notify.type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'" aria-hidden="true"></i>
+        <span x-text="notify.message"></span>
+    </div>
+
     <div>
         <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Informasi & Pengumuman</h1>
         <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
