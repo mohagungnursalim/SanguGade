@@ -547,7 +547,8 @@
             <div x-show="mode === 'create'">
                 <form
                     wire:submit.prevent="store"
-                    x-data="{ progress: 0, isUploading: false, originalSizeLabel: '', compressedSizeLabel: '' }"
+                    x-data="{ progress: 0, isUploading: false, selectedImagePreview: null, originalSizeLabel: '', compressedSizeLabel: '' }"
+                    x-effect="if (!modalOpen && selectedImagePreview) { URL.revokeObjectURL(selectedImagePreview); selectedImagePreview = null }"
                     x-on:livewire-upload-start="isUploading = true; progress = 0"
                     x-on:livewire-upload-progress="progress = $event.detail.progress"
                     x-on:livewire-upload-finish="isUploading = false; progress = 0"
@@ -585,7 +586,8 @@
                                 <div class="relative border-2 border-dashed rounded-lg p-4 text-center transition @error('image') border-red-500 bg-red-50 dark:bg-red-950/30 @else border-gray-300 dark:border-gray-600 hover:border-blue-400 @enderror">
                                     <input
                                         type="file"
-                                        accept="image/*"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        x-ref="imageInput"
                                         class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                                         x-on:change="
                                             (async () => {
@@ -593,8 +595,14 @@
                                                 const input = $event.target;
                                                 if (!file) return;
 
+                                                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                                                if (!allowedTypes.includes(file.type)) {
+                                                    input.value = '';
+                                                    $dispatch('notify', { type: 'error', message: 'File harus berupa gambar JPG, PNG, atau WEBP.' });
+                                                    return;
+                                                }
                                                 if (file.size > 5 * 1024 * 1024) {
-                                                    input.value = null;
+                                                    input.value = '';
                                                     $dispatch('notify', { type: 'error', message: 'Gagal unggah: Ukuran tidak boleh melebihi 5MB!' });
                                                     return;
                                                 }
@@ -606,6 +614,8 @@
                                                     originalSizeLabel = formatFileSize(file.size);
                                                     const compressedFile = await compressImageWithCanvas(file);
                                                     compressedSizeLabel = formatFileSize(compressedFile.size);
+                                                    if (selectedImagePreview) URL.revokeObjectURL(selectedImagePreview);
+                                                    selectedImagePreview = URL.createObjectURL(compressedFile);
 
                                                     $wire.upload('image', compressedFile, (uploadedFilename) => {
                                                         isUploading = false;
@@ -648,9 +658,26 @@
                                         :style="'width:' + progress + '%'"></div>
                                 </div>
 
-                                {{-- Preview --}}
+                                <div x-show="selectedImagePreview" x-cloak class="mt-3 flex items-center gap-3">
+                                    <img :src="selectedImagePreview" alt="Preview foto terpilih"
+                                         class="w-20 h-20 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
+                                    <div class="space-y-1">
+                                        <div x-show="originalSizeLabel" class="text-[11px] text-gray-600 dark:text-gray-300 space-y-0.5">
+                                            <div>Asli: <span class="font-semibold" x-text="originalSizeLabel"></span></div>
+                                            <div>Kompres: <span class="font-semibold text-blue-600 dark:text-blue-400" x-text="compressedSizeLabel"></span></div>
+                                        </div>
+                                        <button type="button" wire:click="removeImage"
+                                                @click="URL.revokeObjectURL(selectedImagePreview); selectedImagePreview = null; originalSizeLabel = ''; compressedSizeLabel = ''; $refs.imageInput.value = ''"
+                                                :disabled="isUploading"
+                                                class="text-xs text-red-500 hover:text-red-700 disabled:opacity-50 flex items-center gap-1">
+                                            <i class="fas fa-trash"></i> Hapus
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {{-- Preview yang disimpan Livewire --}}
                                 @if ($image)
-                                <div class="mt-3 flex items-center gap-3">
+                                <div x-show="!selectedImagePreview" class="mt-3 flex items-center gap-3">
                                     <img src="{{ $image->temporaryUrl() }}" alt="Preview"
                                          class="w-20 h-20 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
                                     <div class="space-y-1">
@@ -914,6 +941,7 @@
                 <form
                     wire:submit.prevent="update"
                     x-data="{ progress: 0, isUploading: false, tempEditPreview: null, originalSizeLabel: '', compressedSizeLabel: '' }"
+                    x-effect="if (!modalOpen && tempEditPreview) { URL.revokeObjectURL(tempEditPreview); tempEditPreview = null }"
                     x-on:livewire-upload-start="isUploading = true; progress = 0"
                     x-on:livewire-upload-progress="progress = $event.detail.progress"
                     x-on:livewire-upload-finish="isUploading = false; progress = 0"
@@ -949,7 +977,7 @@
 
                                 {{-- Foto lama --}}
                                 @if ($editImagePath && !$editImage)
-                                <div class="mb-3 flex items-center gap-3">
+                                <div x-show="!tempEditPreview" class="mb-3 flex items-center gap-3">
                                     <img src="{{ asset('storage/' . $editImagePath) }}" alt="Foto Pasar"
                                          class="w-20 h-20 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
                                     <p class="text-xs text-gray-400 dark:text-gray-500">Foto saat ini. Unggah file baru untuk menggantinya.</p>
@@ -960,7 +988,8 @@
                                 <div class="relative border-2 border-dashed rounded-lg p-4 text-center transition @error('editImage') border-red-500 bg-red-50 dark:bg-red-950/30 @else border-gray-300 dark:border-gray-600 hover:border-amber-400 @enderror">
                                     <input
                                         type="file"
-                                        accept="image/*"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        x-ref="editImageInput"
                                         class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                                         x-on:change="
                                             (async () => {
@@ -968,8 +997,14 @@
                                                 const input = $event.target;
                                                 if (!file) return;
 
+                                                const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+                                                if (!allowedTypes.includes(file.type)) {
+                                                    input.value = '';
+                                                    $dispatch('notify', { type: 'error', message: 'File harus berupa gambar JPG, PNG, atau WEBP.' });
+                                                    return;
+                                                }
                                                 if (file.size > 5 * 1024 * 1024) {
-                                                    input.value = null;
+                                                    input.value = '';
                                                     $dispatch('notify', { type: 'error', message: 'Batal unggah: Ukuran melebihi 5MB!' });
                                                     return;
                                                 }
@@ -981,6 +1016,8 @@
                                                     originalSizeLabel = formatFileSize(file.size);
                                                     const compressedFile = await compressImageWithCanvas(file);
                                                     compressedSizeLabel = formatFileSize(compressedFile.size);
+                                                    if (tempEditPreview) URL.revokeObjectURL(tempEditPreview);
+                                                    tempEditPreview = URL.createObjectURL(compressedFile);
 
                                                     $wire.upload('editImage', compressedFile, (uploadedFilename) => {
                                                         isUploading = false;
@@ -1017,15 +1054,31 @@
                                 </div>
 
                                 {{-- Progress Bar Edit --}}
-                                <div x-show="isUploading &&progress > 0" class="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
+                                <div x-show="isUploading && progress > 0" class="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
                                     <div class="h-1.5 rounded-full transition-all duration-75"
                                         :class="progress < 100 ? 'bg-amber-500' : 'bg-green-500'"
                                         :style="'width:' + progress + '%'"></div>
                                 </div>
 
                                 {{-- Preview foto baru --}}
+                                <div x-show="tempEditPreview" x-cloak class="mt-3 flex items-center gap-3">
+                                    <img :src="tempEditPreview" alt="Preview foto terpilih"
+                                         class="w-20 h-20 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
+                                    <div class="space-y-1">
+                                        <div x-show="originalSizeLabel" class="text-[11px] text-gray-600 dark:text-gray-300 space-y-0.5">
+                                            <div>Asli: <span class="font-semibold" x-text="originalSizeLabel"></span></div>
+                                            <div>Kompres: <span class="font-semibold text-amber-600 dark:text-amber-400" x-text="compressedSizeLabel"></span></div>
+                                        </div>
+                                        <button type="button" wire:click="removeEditImage"
+                                                @click="URL.revokeObjectURL(tempEditPreview); tempEditPreview = null; originalSizeLabel = ''; compressedSizeLabel = ''; $refs.editImageInput.value = ''"
+                                                :disabled="isUploading"
+                                                class="text-xs text-red-500 hover:text-red-700 disabled:opacity-50 flex items-center gap-1">
+                                            <i class="fas fa-trash"></i> Hapus
+                                        </button>
+                                    </div>
+                                </div>
                                 @if ($editImage)
-                                <div class="mt-3 flex items-center gap-3">
+                                <div x-show="!tempEditPreview" class="mt-3 flex items-center gap-3">
                                     <img src="{{ $editImage->temporaryUrl() }}" alt="Preview"
                                          class="w-20 h-20 object-cover rounded-lg border border-gray-200 dark:border-gray-600" />
                                     <div class="space-y-1">
