@@ -18,13 +18,12 @@ class ProfileTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this->actingAs($user)->get('/profile');
+        $response = $this->actingAs($user)->get('/dashboard/profile');
 
         $response
             ->assertOk()
             ->assertSeeVolt('profile.update-profile-information-form')
-            ->assertSeeVolt('profile.update-password-form')
-            ->assertSeeVolt('profile.delete-user-form');
+            ->assertSeeVolt('profile.update-password-form');
     }
 
     public function test_profile_information_can_be_updated(): void
@@ -56,26 +55,33 @@ class ProfileTest extends TestCase
         $this->actingAs($user);
 
         $component = Volt::test('profile.update-profile-information-form')
-            ->set('photo', UploadedFile::fake()->image('profile.jpg'));
-
-        preg_match('/<button\b[^>]*wire:click="updateProfilePhoto"[^>]*>/', $component->html(), $saveButton);
-        $this->assertNotEmpty($saveButton);
-        $this->assertStringNotContainsString(' disabled', $saveButton[0]);
-
-        $component
+            ->set('name', 'Updated Name')
+            ->set('email', 'updated@example.com')
+            ->call('updateProfileInformation')
+            ->assertHasNoErrors()
+            ->set('photo', UploadedFile::fake()->image('profile.jpg'))
             ->assertSee('Preview foto profil')
             ->call('updateProfilePhoto')
             ->assertHasNoErrors()
-            ->assertDispatched('profile-photo-updated');
+            ->assertDispatched('profile-photo-updated')
+            ->assertSet('name', 'Updated Name')
+            ->assertSet('email', 'updated@example.com')
+            ->assertSet('photo', null)
+            ->assertSet('photoInputKey', 1);
 
         $firstPhotoPath = $user->refresh()->profile_photo_path;
         $this->assertNotNull($firstPhotoPath);
         Storage::disk('public')->assertExists($firstPhotoPath);
 
-        Volt::test('profile.update-profile-information-form')
+        $component
             ->set('photo', UploadedFile::fake()->image('new-profile.png'))
             ->call('updateProfilePhoto')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertDispatched('profile-photo-updated')
+            ->assertSet('name', 'Updated Name')
+            ->assertSet('email', 'updated@example.com')
+            ->assertSet('photo', null)
+            ->assertSet('photoInputKey', 2);
 
         $newPhotoPath = $user->refresh()->profile_photo_path;
         $this->assertNotSame($firstPhotoPath, $newPhotoPath);

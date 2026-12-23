@@ -5,16 +5,20 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
-use Livewire\WithFileUploads;
 use Livewire\Volt\Component;
+use Livewire\WithFileUploads;
 
 new class extends Component
 {
     use WithFileUploads;
 
     public string $name = '';
+
     public string $email = '';
+
     public $photo = null;
+
+    public int $photoInputKey = 0;
 
     /**
      * Mount the component.
@@ -61,12 +65,8 @@ new class extends Component
         $this->dispatch('profile-updated', name: $user->name);
     }
 
-    public function updatedPhoto(): void
+    public function updateProfilePhoto(): void
     {
-        if (! $this->photo) {
-            return;
-        }
-
         $this->validate([
             'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
@@ -87,11 +87,17 @@ new class extends Component
         $user->profile_photo_path = $newPhotoPath;
         $user->save();
 
-        if ($oldPhotoPath && ! Storage::disk('public')->delete($oldPhotoPath)) {
-            throw new \RuntimeException('Foto profil lama gagal dihapus.');
+        $disk = Storage::disk('public');
+
+        if ($oldPhotoPath && $disk->exists($oldPhotoPath) && ! $disk->delete($oldPhotoPath)) {
+            logger()->warning('Foto profil lama gagal dihapus setelah foto baru disimpan.', [
+                'user_id' => $user->id,
+                'path' => $oldPhotoPath,
+            ]);
         }
 
         $this->photo = null;
+        $this->photoInputKey++;
         $this->dispatch('profile-photo-updated', url: $user->profile_photo_url);
     }
 
@@ -142,6 +148,7 @@ new class extends Component
             </label>
             <input
                 wire:model="photo"
+                wire:key="profile-photo-input-{{ $photoInputKey }}"
                 id="profile-photo"
                 name="photo"
                 type="file"
@@ -159,6 +166,18 @@ new class extends Component
                     Foto profil berhasil diperbarui.
                 </x-action-message>
             </div>
+            <button
+                type="button"
+                wire:click="updateProfilePhoto"
+                wire:loading.attr="disabled"
+                wire:target="updateProfilePhoto"
+                class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+            >
+                <span wire:loading.remove wire:target="updateProfilePhoto">Simpan Foto</span>
+                <span wire:loading wire:target="updateProfilePhoto" role="status" aria-live="polite">
+                    <i class="fas fa-spinner fa-spin mr-1" aria-hidden="true"></i> Menyimpan foto...
+                </span>
+            </button>
         </div>
     </div>
 
