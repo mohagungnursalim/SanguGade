@@ -101,6 +101,14 @@ new class extends Component
         $this->dispatch('profile-photo-updated', url: $user->profile_photo_url);
     }
 
+    public function clearSelectedPhoto(): void
+    {
+        $this->photo = null;
+        $this->photoInputKey++;
+        $this->resetValidation('photo');
+        $this->dispatch('profile-photo-cleared');
+    }
+
     /**
      * Send an email verification notification to the current user.
      */
@@ -131,51 +139,160 @@ new class extends Component
         </p>
     </header>
 
-    <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div class="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-100 text-3xl font-semibold uppercase text-gray-500 dark:bg-gray-700 dark:text-gray-300">
-            @if ($photo)
-                <img src="{{ $photo->temporaryUrl() }}" alt="Preview foto profil" class="h-full w-full object-cover">
-            @elseif (Auth::user()->profile_photo_url)
-                <img src="{{ Auth::user()->profile_photo_url }}" alt="Foto profil {{ Auth::user()->name }}" class="h-full w-full object-cover">
-            @else
-                {{ substr(Auth::user()->name, 0, 1) }}
-            @endif
+    <div
+        class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center"
+        x-data="{
+            selectedPhoto: null,
+            localPhotoPreview: null,
+            uploadProgress: 0,
+            isUploading: false,
+            uploadError: null,
+            uploadSelectedPhoto() {
+                if (!this.selectedPhoto || this.isUploading) return;
+
+                this.isUploading = true;
+                this.uploadError = null;
+                this.uploadProgress = 0;
+
+                $wire.upload(
+                    'photo',
+                    this.selectedPhoto,
+                    () => {
+                        $wire.call('updateProfilePhoto')
+                            .catch(error => {
+                                console.error('Gagal memperbarui foto profil.', error);
+                                this.uploadError = 'Foto gagal disimpan. Silakan coba lagi.';
+                            })
+                            .finally(() => {
+                                this.isUploading = false;
+                                this.uploadProgress = 0;
+                            });
+                    },
+                    () => {
+                        this.isUploading = false;
+                        this.uploadProgress = 0;
+                        this.uploadError = 'Foto gagal diunggah. Silakan coba lagi.';
+                    },
+                    event => this.uploadProgress = event.detail.progress
+                );
+            }
+        }"
+        x-on:profile-photo-updated.window="if (localPhotoPreview) URL.revokeObjectURL(localPhotoPreview); localPhotoPreview = null; selectedPhoto = null; $refs.profilePhotoInput.value = ''"
+        x-on:profile-photo-cleared.window="if (localPhotoPreview) URL.revokeObjectURL(localPhotoPreview); localPhotoPreview = null; selectedPhoto = null; $refs.profilePhotoInput.value = ''"
+    >
+        <div class="grid w-full max-w-sm grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+                <p class="text-xs font-medium text-gray-700 dark:text-gray-300">Foto saat ini</p>
+                <div class="flex h-28 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-100 text-3xl font-semibold uppercase text-gray-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                    @if (Auth::user()->profile_photo_url)
+                        <img
+                            src="{{ Auth::user()->profile_photo_url }}"
+                            alt="Foto profil saat ini"
+                            class="h-full w-full object-cover"
+                        >
+                    @else
+                        {{ substr(Auth::user()->name, 0, 1) }}
+                    @endif
+                </div>
+            </div>
+            <div class="space-y-1.5">
+                <p class="text-xs font-medium text-gray-700 dark:text-gray-300">Foto pilihan</p>
+                <div class="flex h-28 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-gray-100 text-sm text-gray-500 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                    <img
+                        x-show="localPhotoPreview"
+                        x-bind:src="localPhotoPreview"
+                        alt="Preview foto profil yang dipilih"
+                        class="h-full w-full object-cover"
+                    >
+                    <span x-show="!localPhotoPreview">Belum dipilih</span>
+                </div>
+            </div>
         </div>
 
         <div class="space-y-2">
             <label for="profile-photo" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
                 Foto Profil
             </label>
-            <input
-                wire:model="photo"
-                wire:key="profile-photo-input-{{ $photoInputKey }}"
-                id="profile-photo"
-                name="photo"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                class="block w-full rounded-lg border border-gray-300 bg-gray-50 p-1.5 text-sm text-gray-700 shadow-sm transition focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 file:mr-3 file:cursor-pointer file:rounded-md file:border file:border-emerald-200 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100 dark:border-gray-600 dark:bg-gray-700/50 dark:text-gray-300 dark:file:border-emerald-800 dark:file:bg-emerald-900/40 dark:file:text-emerald-300"
-            >
-            <p class="text-xs text-gray-500 dark:text-gray-400">JPG, PNG, atau WebP. Maksimal 2 MB.</p>
+            <div class="group relative overflow-hidden rounded-xl border-2 border-dashed border-emerald-300 bg-gradient-to-br from-emerald-50 via-white to-teal-50 transition duration-200 hover:border-emerald-500 hover:shadow-lg hover:shadow-emerald-900/10 dark:border-emerald-800 dark:from-gray-800 dark:via-gray-800 dark:to-emerald-950/40 dark:hover:border-emerald-500">
+                <input
+                    wire:key="profile-photo-input-{{ $photoInputKey }}"
+                    x-ref="profilePhotoInput"
+                    id="profile-photo"
+                    name="photo"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-describedby="profile-photo-help"
+                    x-on:change="const file = $event.target.files[0]; if (file) { if (localPhotoPreview) URL.revokeObjectURL(localPhotoPreview); selectedPhoto = file; localPhotoPreview = URL.createObjectURL(file); uploadError = null; }"
+                    class="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
+                >
+                <div class="pointer-events-none flex min-h-32 flex-col items-center justify-center px-4 py-5 text-center">
+                    <span class="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 shadow-sm transition group-hover:scale-110 group-hover:bg-emerald-600 group-hover:text-white dark:bg-emerald-900/70 dark:text-emerald-300">
+                        <i class="fas fa-cloud-upload-alt text-lg" aria-hidden="true"></i>
+                    </span>
+                    <span class="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                        <span x-show="!selectedPhoto">Pilih foto profil</span>
+                        <span x-show="selectedPhoto" x-cloak x-text="selectedPhoto?.name"></span>
+                    </span>
+                    <span class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        Klik untuk memilih atau mengganti foto
+                    </span>
+                    <span id="profile-photo-help" class="mt-2 rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-medium text-gray-500 shadow-sm dark:bg-gray-900/60 dark:text-gray-400">
+                        JPG, PNG, WebP <span class="mx-1 text-emerald-500">•</span> Maksimal 2 MB
+                    </span>
+                </div>
+                <span class="pointer-events-none absolute inset-0 rounded-xl ring-0 ring-emerald-500/30 transition peer-focus-visible:ring-4"></span>
+            </div>
             <x-input-error class="mt-2" :messages="$errors->get('photo')" />
 
             <div class="flex items-center gap-3">
-                <span wire:loading wire:target="photo" class="inline-flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400" role="status" aria-live="polite">
-                    <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Mengunggah & menyimpan foto...
+                <span x-show="isUploading" class="inline-flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400" role="status" aria-live="polite">
+                    <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                    <span>Upload foto <span x-text="Math.max(1, Math.min(100, Math.round(uploadProgress)))"></span>%</span>
+                </span>
+                <span wire:loading wire:target="updateProfilePhoto" class="inline-flex items-center gap-2 text-xs font-medium text-red-600 dark:text-red-400" role="status" aria-live="polite">
+                    <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Menyimpan foto...
                 </span>
                 <x-action-message on="profile-photo-updated">
                     Foto profil berhasil diperbarui.
                 </x-action-message>
             </div>
+            <div x-show="isUploading && uploadProgress > 0" x-cloak class="mt-2 h-1.5 w-full rounded-full bg-gray-200 dark:bg-gray-700">
+                <div
+                    class="h-1.5 rounded-full bg-emerald-500 transition-all duration-75"
+                    :style="'width:' + Math.max(1, Math.min(100, Math.round(uploadProgress))) + '%'"
+                ></div>
+            </div>
+            <p x-show="uploadError" x-text="uploadError" class="text-xs text-red-600" role="alert"></p>
+            <div x-show="localPhotoPreview" x-cloak class="flex items-center gap-3">
+                <button
+                    type="button"
+                    wire:click="clearSelectedPhoto"
+                    wire:loading.attr="disabled"
+                    wire:target="clearSelectedPhoto, updateProfilePhoto"
+                    :disabled="isUploading"
+                    class="inline-flex items-center gap-2 rounded-md bg-red-600 px-3 py-2 text-xs font-bold text-white shadow transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                    <span wire:loading.remove wire:target="clearSelectedPhoto">
+                        <i class="fas fa-trash mr-1" aria-hidden="true"></i> Hapus pilihan
+                    </span>
+                    <span wire:loading wire:target="clearSelectedPhoto" class="inline-flex items-center gap-2" role="status" aria-live="polite">
+                        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Menghapus...
+                    </span>
+                </button>
+            </div>
             <button
                 type="button"
-                wire:click="updateProfilePhoto"
+                x-on:click="uploadSelectedPhoto()"
                 wire:loading.attr="disabled"
-                wire:target="updateProfilePhoto"
-                class="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                wire:target="updateProfilePhoto, clearSelectedPhoto"
+                :disabled="isUploading || !selectedPhoto"
+                class="inline-flex min-w-[120px] items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
             >
-                <span wire:loading.remove wire:target="updateProfilePhoto">Simpan Foto</span>
-                <span wire:loading wire:target="updateProfilePhoto" role="status" aria-live="polite">
-                    <i class="fas fa-spinner fa-spin mr-1" aria-hidden="true"></i> Menyimpan foto...
+                <span wire:loading.remove wire:target="updateProfilePhoto">
+                    <i class="fas fa-cloud-upload-alt mr-1" aria-hidden="true"></i> Upload Foto
+                </span>
+                <span wire:loading wire:target="updateProfilePhoto" class="inline-flex items-center gap-2" role="status" aria-live="polite">
+                    <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Menyimpan...
                 </span>
             </button>
         </div>
