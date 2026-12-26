@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'sangu-gade-v3';
+const CACHE_NAME = 'sangu-gade-v4';
 const OFFLINE_URL = '/offline.html';
 
 // Install
@@ -47,6 +47,8 @@ self.addEventListener('fetch', event => {
 
     if (
         url.pathname.startsWith('/livewire/') ||
+        url.pathname.startsWith('/livewire-') ||
+        url.pathname.startsWith('/vendor/livewire/') ||
         url.pathname.startsWith('/login') ||
         url.pathname.startsWith('/logout')
     ) {
