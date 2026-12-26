@@ -61,6 +61,24 @@ class ProfileTest extends TestCase
             ->assertHasNoErrors()
             ->set('photo', UploadedFile::fake()->image('profile.jpg'))
             ->assertSee('Preview foto profil')
+            ->assertSee('Foto saat ini')
+            ->assertSee('Foto pilihan')
+            ->assertSee('Belum dipilih')
+            ->assertSee('Pilih foto profil')
+            ->assertSee('Klik untuk memilih atau mengganti foto')
+            ->assertSee('border-dashed')
+            ->assertDontSee('wire:model="photo"')
+            ->assertSee('uploadSelectedPhoto()')
+            ->assertSee('bg-emerald-600')
+            ->assertSee('Hapus pilihan')
+            ->assertSee('wire:loading')
+            ->assertSee('uploadProgress')
+            ->assertDontSee('preview-file')
+            ->assertSee('Upload Foto');
+
+        $this->assertNull($user->fresh()->profile_photo_path);
+
+        $component
             ->call('updateProfilePhoto')
             ->assertHasNoErrors()
             ->assertDispatched('profile-photo-updated')
