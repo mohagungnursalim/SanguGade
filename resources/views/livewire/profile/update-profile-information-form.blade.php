@@ -148,6 +148,8 @@ new class extends Component
             compressedSizeLabel: '',
             uploadProgress: 0,
             isUploading: false,
+            isSaving: false,
+            isClearing: false,
             uploadError: null,
             formatFileSize(bytes) {
                 return bytes < 1024 * 1024
@@ -207,7 +209,7 @@ new class extends Component
                 }
             },
             async uploadSelectedPhoto() {
-                if (!this.selectedPhoto || this.isUploading) return;
+                if (!this.selectedPhoto || this.isUploading || this.isSaving || this.isClearing) return;
 
                 this.isUploading = true;
                 this.uploadError = null;
@@ -224,17 +226,16 @@ new class extends Component
                         'photo',
                         compressedPhoto,
                         () => {
-                            this.uploadProgress = 100;
+                            this.isSaving = true;
+                            this.isUploading = false;
+                            this.uploadProgress = 0;
                             $wire.call('updateProfilePhoto')
                                 .catch(error => {
                                     console.error('Gagal memperbarui foto profil.', error);
                                     this.uploadError = 'Foto gagal disimpan. Silakan coba lagi.';
                                 })
                                 .finally(() => {
-                                    setTimeout(() => {
-                                        this.isUploading = false;
-                                        this.uploadProgress = 0;
-                                    }, 400);
+                                    this.isSaving = false;
                                 });
                         },
                         () => {
@@ -249,6 +250,20 @@ new class extends Component
                     this.isUploading = false;
                     this.uploadProgress = 0;
                     this.uploadError = error.message || 'Foto gagal dikompres. Silakan coba lagi.';
+                }
+            },
+            async clearSelectedPhoto() {
+                if (this.isUploading || this.isSaving || this.isClearing) return;
+
+                this.isClearing = true;
+
+                try {
+                    await $wire.call('clearSelectedPhoto');
+                } catch (error) {
+                    console.error('Gagal menghapus pilihan foto profil.', error);
+                    this.uploadError = 'Pilihan foto gagal dihapus. Silakan coba lagi.';
+                } finally {
+                    this.isClearing = false;
                 }
             }
         }"
@@ -297,6 +312,7 @@ new class extends Component
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     aria-describedby="profile-photo-help"
+                    x-bind:disabled="isUploading || isSaving || isClearing"
                     x-on:change="
                         const file = $event.target.files[0];
                         if (!file) return;
@@ -345,18 +361,18 @@ new class extends Component
             <x-input-error class="mt-2" :messages="$errors->get('photo')" />
 
             <div class="flex items-center gap-3">
-                <span x-show="isUploading" class="inline-flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400" role="status" aria-live="polite">
+                <span x-show="isUploading && !isSaving" class="inline-flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400" role="status" aria-live="polite">
                     <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
                     <span>Upload foto <span x-text="Math.max(1, Math.min(100, Math.round(uploadProgress)))"></span>%</span>
                 </span>
-                <span wire:loading wire:target="updateProfilePhoto" class="inline-flex items-center gap-2 text-xs font-medium text-red-600 dark:text-red-400" role="status" aria-live="polite">
+                <span x-show="isSaving" class="inline-flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400" role="status" aria-live="polite">
                     <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Menyimpan foto...
                 </span>
                 <x-action-message on="profile-photo-updated">
                     Foto profil berhasil diperbarui.
                 </x-action-message>
             </div>
-            <div x-show="isUploading" x-cloak class="mt-2 h-1.5 w-full rounded-full bg-gray-200 dark:bg-gray-700">
+            <div x-show="isUploading && !isSaving" x-cloak class="mt-2 h-1.5 w-full rounded-full bg-gray-200 dark:bg-gray-700">
                 <div
                     class="h-1.5 rounded-full bg-emerald-500 transition-all duration-75"
                     :style="'width:' + Math.max(1, Math.min(100, Math.round(uploadProgress))) + '%'"
@@ -366,16 +382,14 @@ new class extends Component
             <div x-show="localPhotoPreview" x-cloak class="flex items-center gap-3">
                 <button
                     type="button"
-                    wire:click="clearSelectedPhoto"
-                    wire:loading.attr="disabled"
-                    wire:target="clearSelectedPhoto, updateProfilePhoto"
-                    :disabled="isUploading"
+                    x-on:click="clearSelectedPhoto()"
+                    :disabled="isUploading || isSaving || isClearing"
                     class="inline-flex items-center gap-2 rounded-md bg-red-600 px-3 py-2 text-xs font-bold text-white shadow transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                    <span wire:loading.remove wire:target="clearSelectedPhoto">
+                    <span x-show="!isClearing">
                         <i class="fas fa-trash mr-1" aria-hidden="true"></i> Hapus pilihan
                     </span>
-                    <span wire:loading wire:target="clearSelectedPhoto" class="inline-flex items-center gap-2" role="status" aria-live="polite">
+                    <span x-show="isClearing" class="inline-flex items-center gap-2" role="status" aria-live="polite">
                         <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Menghapus...
                     </span>
                 </button>
@@ -383,15 +397,13 @@ new class extends Component
             <button
                 type="button"
                 x-on:click="uploadSelectedPhoto()"
-                wire:loading.attr="disabled"
-                wire:target="updateProfilePhoto, clearSelectedPhoto"
-                :disabled="isUploading || !selectedPhoto"
+                :disabled="isUploading || isSaving || isClearing || !selectedPhoto"
                 class="inline-flex min-w-[120px] items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
             >
-                <span wire:loading.remove wire:target="updateProfilePhoto">
+                <span x-show="!isSaving">
                     <i class="fas fa-cloud-upload-alt mr-1" aria-hidden="true"></i> Upload Foto
                 </span>
-                <span wire:loading wire:target="updateProfilePhoto" class="inline-flex items-center gap-2" role="status" aria-live="polite">
+                <span x-show="isSaving" class="inline-flex items-center gap-2" role="status" aria-live="polite">
                     <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Menyimpan...
                 </span>
             </button>
