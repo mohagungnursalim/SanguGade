@@ -68,12 +68,12 @@ new class extends Component
     public function updateProfilePhoto(): void
     {
         $this->validate([
-            'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
             'photo.required' => 'Pilih foto profil terlebih dahulu.',
             'photo.image' => 'File harus berupa gambar.',
             'photo.mimes' => 'Foto harus berformat JPG, PNG, atau WebP.',
-            'photo.max' => 'Ukuran foto tidak boleh lebih dari 2 MB.',
+            'photo.max' => 'Ukuran foto tidak boleh lebih dari 5 MB.',
         ]);
 
         $user = Auth::user();
@@ -144,41 +144,116 @@ new class extends Component
         x-data="{
             selectedPhoto: null,
             localPhotoPreview: null,
+            originalSizeLabel: '',
+            compressedSizeLabel: '',
             uploadProgress: 0,
             isUploading: false,
             uploadError: null,
-            uploadSelectedPhoto() {
+            formatFileSize(bytes) {
+                return bytes < 1024 * 1024
+                    ? (bytes / 1024).toFixed(0) + ' KB'
+                    : (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+            },
+            async compressPhoto(file) {
+                const objectUrl = URL.createObjectURL(file);
+
+                try {
+                    const image = await new Promise((resolve, reject) => {
+                        const element = new Image();
+                        element.onload = () => resolve(element);
+                        element.onerror = () => reject(new Error('Gagal memuat gambar.'));
+                        element.src = objectUrl;
+                    });
+
+                    let { width, height } = image;
+                    const maxDimension = 1600;
+                    if (width > maxDimension || height > maxDimension) {
+                        const ratio = Math.min(maxDimension / width, maxDimension / height);
+                        width = Math.round(width * ratio);
+                        height = Math.round(height * ratio);
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+
+                    const context = canvas.getContext('2d');
+                    if (!context) throw new Error('Canvas tidak dapat digunakan.');
+
+                    const outputType = file.type === 'image/webp' ? 'image/webp' : 'image/jpeg';
+                    if (file.type === 'image/png') {
+                        context.fillStyle = '#ffffff';
+                        context.fillRect(0, 0, width, height);
+                    }
+                    context.drawImage(image, 0, 0, width, height);
+
+                    const blob = await new Promise((resolve, reject) => {
+                        canvas.toBlob(
+                            result => result ? resolve(result) : reject(new Error('Gagal mengompres gambar.')),
+                            outputType,
+                            0.8
+                        );
+                    });
+
+                    const extension = outputType === 'image/webp' ? '.webp' : '.jpg';
+                    const baseName = file.name.replace(/\.[^/.]+$/, '');
+
+                    return new File([blob], baseName + extension, {
+                        type: outputType,
+                        lastModified: Date.now(),
+                    });
+                } finally {
+                    URL.revokeObjectURL(objectUrl);
+                }
+            },
+            async uploadSelectedPhoto() {
                 if (!this.selectedPhoto || this.isUploading) return;
 
                 this.isUploading = true;
                 this.uploadError = null;
                 this.uploadProgress = 0;
 
-                $wire.upload(
-                    'photo',
-                    this.selectedPhoto,
-                    () => {
-                        $wire.call('updateProfilePhoto')
-                            .catch(error => {
-                                console.error('Gagal memperbarui foto profil.', error);
-                                this.uploadError = 'Foto gagal disimpan. Silakan coba lagi.';
-                            })
-                            .finally(() => {
-                                this.isUploading = false;
-                                this.uploadProgress = 0;
-                            });
-                    },
-                    () => {
-                        this.isUploading = false;
-                        this.uploadProgress = 0;
-                        this.uploadError = 'Foto gagal diunggah. Silakan coba lagi.';
-                    },
-                    event => this.uploadProgress = event.detail.progress
-                );
+                try {
+                    const compressedPhoto = await this.compressPhoto(this.selectedPhoto);
+                    this.compressedSizeLabel = this.formatFileSize(compressedPhoto.size);
+                    if (compressedPhoto.size > 5 * 1024 * 1024) {
+                        throw new Error('Ukuran foto setelah dikompres masih lebih dari 5 MB.');
+                    }
+
+                    $wire.upload(
+                        'photo',
+                        compressedPhoto,
+                        () => {
+                            this.uploadProgress = 100;
+                            $wire.call('updateProfilePhoto')
+                                .catch(error => {
+                                    console.error('Gagal memperbarui foto profil.', error);
+                                    this.uploadError = 'Foto gagal disimpan. Silakan coba lagi.';
+                                })
+                                .finally(() => {
+                                    setTimeout(() => {
+                                        this.isUploading = false;
+                                        this.uploadProgress = 0;
+                                    }, 400);
+                                });
+                        },
+                        () => {
+                            this.isUploading = false;
+                            this.uploadProgress = 0;
+                            this.uploadError = 'Foto gagal diunggah. Silakan coba lagi.';
+                        },
+                        event => this.uploadProgress = Math.min(100, Math.max(0, event.detail.progress))
+                    );
+                } catch (error) {
+                    console.error('Gagal mengompres foto profil.', error);
+                    this.isUploading = false;
+                    this.uploadProgress = 0;
+                    this.uploadError = error.message || 'Foto gagal dikompres. Silakan coba lagi.';
+                }
             }
         }"
-        x-on:profile-photo-updated.window="if (localPhotoPreview) URL.revokeObjectURL(localPhotoPreview); localPhotoPreview = null; selectedPhoto = null; $refs.profilePhotoInput.value = ''"
-        x-on:profile-photo-cleared.window="if (localPhotoPreview) URL.revokeObjectURL(localPhotoPreview); localPhotoPreview = null; selectedPhoto = null; $refs.profilePhotoInput.value = ''"
+        x-on:profile-photo-updated.window="if (localPhotoPreview) URL.revokeObjectURL(localPhotoPreview); localPhotoPreview = null; selectedPhoto = null; originalSizeLabel = ''; compressedSizeLabel = ''; $refs.profilePhotoInput.value = ''"
+        x-on:profile-photo-cleared.window="if (localPhotoPreview) URL.revokeObjectURL(localPhotoPreview); localPhotoPreview = null; selectedPhoto = null; originalSizeLabel = ''; compressedSizeLabel = ''; $refs.profilePhotoInput.value = ''"
     >
         <div class="grid w-full max-w-sm grid-cols-2 gap-3">
             <div class="space-y-1.5">
@@ -222,7 +297,26 @@ new class extends Component
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     aria-describedby="profile-photo-help"
-                    x-on:change="const file = $event.target.files[0]; if (file) { if (localPhotoPreview) URL.revokeObjectURL(localPhotoPreview); selectedPhoto = file; localPhotoPreview = URL.createObjectURL(file); uploadError = null; }"
+                    x-on:change="
+                        const file = $event.target.files[0];
+                        if (!file) return;
+                        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                            $event.target.value = '';
+                            uploadError = 'File harus berupa gambar JPG, PNG, atau WebP.';
+                            return;
+                        }
+                        if (file.size > 5 * 1024 * 1024) {
+                            $event.target.value = '';
+                            uploadError = 'Ukuran foto tidak boleh lebih dari 5 MB.';
+                            return;
+                        }
+                        if (localPhotoPreview) URL.revokeObjectURL(localPhotoPreview);
+                        selectedPhoto = file;
+                        originalSizeLabel = formatFileSize(file.size);
+                        compressedSizeLabel = '';
+                        localPhotoPreview = URL.createObjectURL(file);
+                        uploadError = null;
+                    "
                     class="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
                 >
                 <div class="pointer-events-none flex min-h-32 flex-col items-center justify-center px-4 py-5 text-center">
@@ -237,7 +331,13 @@ new class extends Component
                         Klik untuk memilih atau mengganti foto
                     </span>
                     <span id="profile-photo-help" class="mt-2 rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-medium text-gray-500 shadow-sm dark:bg-gray-900/60 dark:text-gray-400">
-                        JPG, PNG, WebP <span class="mx-1 text-emerald-500">•</span> Maksimal 2 MB
+                        JPG, PNG, WebP <span class="mx-1 text-emerald-500">•</span> Maksimal 5 MB
+                    </span>
+                    <span x-show="selectedPhoto" class="mt-1 text-[11px] text-gray-500 dark:text-gray-400">
+                        Asli: <span x-text="originalSizeLabel"></span>
+                        <template x-if="compressedSizeLabel">
+                            <span> · Dikompres: <span x-text="compressedSizeLabel"></span></span>
+                        </template>
                     </span>
                 </div>
                 <span class="pointer-events-none absolute inset-0 rounded-xl ring-0 ring-emerald-500/30 transition peer-focus-visible:ring-4"></span>
@@ -256,7 +356,7 @@ new class extends Component
                     Foto profil berhasil diperbarui.
                 </x-action-message>
             </div>
-            <div x-show="isUploading && uploadProgress > 0" x-cloak class="mt-2 h-1.5 w-full rounded-full bg-gray-200 dark:bg-gray-700">
+            <div x-show="isUploading" x-cloak class="mt-2 h-1.5 w-full rounded-full bg-gray-200 dark:bg-gray-700">
                 <div
                     class="h-1.5 rounded-full bg-emerald-500 transition-all duration-75"
                     :style="'width:' + Math.max(1, Math.min(100, Math.round(uploadProgress))) + '%'"

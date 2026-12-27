@@ -550,8 +550,8 @@
                     x-data="{ progress: 0, isUploading: false, selectedImagePreview: null, originalSizeLabel: '', compressedSizeLabel: '' }"
                     x-effect="if (!modalOpen && selectedImagePreview) { URL.revokeObjectURL(selectedImagePreview); selectedImagePreview = null }"
                     x-on:livewire-upload-start="isUploading = true; progress = 0"
-                    x-on:livewire-upload-progress="progress = $event.detail.progress"
-                    x-on:livewire-upload-finish="isUploading = false; progress = 0"
+                    x-on:livewire-upload-progress="progress = Math.min(100, Math.max(0, $event.detail.progress))"
+                    x-on:livewire-upload-finish="progress = 100; setTimeout(() => { isUploading = false; progress = 0 }, 400)"
                     x-on:livewire-upload-error="isUploading = false; progress = 0"
                     class="px-6 py-5 space-y-6">
 
@@ -618,15 +618,16 @@
                                                     selectedImagePreview = URL.createObjectURL(compressedFile);
 
                                                     $wire.upload('image', compressedFile, (uploadedFilename) => {
-                                                        isUploading = false;
+                                                        progress = 100;
                                                         input.value = '';
+                                                        setTimeout(() => { isUploading = false; progress = 0 }, 400);
                                                     }, (error) => {
                                                         isUploading = false;
                                                         progress = 0;
                                                         input.value = '';
                                                         $dispatch('notify', { type: 'error', message: 'Gagal mengunggah gambar!' });
                                                     }, (event) => {
-                                                        progress = event.detail.progress;
+                                                        progress = Math.min(100, Math.max(0, event.detail.progress));
                                                     });
                                                 } catch (e) {
                                                     isUploading = false;
@@ -647,15 +648,15 @@
                                     
                                     {{-- Tampil HANYA jika file sedang di-upload secara nyata --}}
                                     <div x-show="isUploading" x-cloak class="flex items-center justify-center gap-2 text-blue-500 text-sm py-3">
-                                        <i class="fas fa-spinner fa-spin"></i> Mengunggah... <span x-text="progress"></span>%
+                                        <i class="fas fa-spinner fa-spin"></i> Mengunggah... <span x-text="Math.max(1, Math.min(100, Math.round(progress)))"></span>%
                                     </div>
                                 </div>
 
                                 {{-- Progress Bar --}}
-                                <div x-show="isUploading && progress > 0" class="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
+                                <div x-show="isUploading" class="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
                                     <div class="h-1.5 rounded-full transition-all duration-75"
                                         :class="progress < 100 ? 'bg-blue-500' : 'bg-green-500'"
-                                        :style="'width:' + progress + '%'"></div>
+                                        :style="'width:' + Math.max(1, Math.min(100, Math.round(progress))) + '%'"></div>
                                 </div>
 
                                 <div x-show="selectedImagePreview" x-cloak class="mt-3 flex items-center gap-3">
@@ -943,8 +944,8 @@
                     x-data="{ progress: 0, isUploading: false, tempEditPreview: null, originalSizeLabel: '', compressedSizeLabel: '' }"
                     x-effect="if (!modalOpen && tempEditPreview) { URL.revokeObjectURL(tempEditPreview); tempEditPreview = null }"
                     x-on:livewire-upload-start="isUploading = true; progress = 0"
-                    x-on:livewire-upload-progress="progress = $event.detail.progress"
-                    x-on:livewire-upload-finish="isUploading = false; progress = 0"
+                    x-on:livewire-upload-progress="progress = Math.min(100, Math.max(0, $event.detail.progress))"
+                    x-on:livewire-upload-finish="progress = 100; setTimeout(() => { isUploading = false; progress = 0 }, 400)"
                     x-on:livewire-upload-error="isUploading = false; progress = 0"
                     class="px-6 py-5 space-y-6">
 
@@ -1020,15 +1021,16 @@
                                                     tempEditPreview = URL.createObjectURL(compressedFile);
 
                                                     $wire.upload('editImage', compressedFile, (uploadedFilename) => {
-                                                        isUploading = false;
+                                                        progress = 100;
                                                         input.value = '';
+                                                        setTimeout(() => { isUploading = false; progress = 0 }, 400);
                                                     }, (error) => {
                                                         isUploading = false;
                                                         progress = 0;
                                                         input.value = '';
                                                         $dispatch('notify', { type: 'error', message: 'Gagal mengunggah gambar!' });
                                                     }, (event) => {
-                                                        progress = event.detail.progress;
+                                                        progress = Math.min(100, Math.max(0, event.detail.progress));
                                                     });
                                                 } catch (e) {
                                                     isUploading = false;
@@ -1049,15 +1051,15 @@
                                     
                                     {{-- Tampil HANYA jika file sedang diupload --}}
                                     <div x-show="isUploading" x-cloak class="flex items-center justify-center gap-2 text-amber-500 text-sm py-1">
-                                        <i class="fas fa-spinner fa-spin"></i> Mengunggah... <span x-text="progress"></span>%
+                                        <i class="fas fa-spinner fa-spin"></i> Mengunggah... <span x-text="Math.max(1, Math.min(100, Math.round(progress)))"></span>%
                                     </div>
                                 </div>
 
                                 {{-- Progress Bar Edit --}}
-                                <div x-show="isUploading && progress > 0" class="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
+                                <div x-show="isUploading" class="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
                                     <div class="h-1.5 rounded-full transition-all duration-75"
                                         :class="progress < 100 ? 'bg-amber-500' : 'bg-green-500'"
-                                        :style="'width:' + progress + '%'"></div>
+                                        :style="'width:' + Math.max(1, Math.min(100, Math.round(progress))) + '%'"></div>
                                 </div>
 
                                 {{-- Preview foto baru --}}

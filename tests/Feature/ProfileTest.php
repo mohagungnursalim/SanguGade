@@ -73,6 +73,8 @@ class ProfileTest extends TestCase
             ->assertSee('Hapus pilihan')
             ->assertSee('wire:loading')
             ->assertSee('uploadProgress')
+            ->assertSee('compressPhoto')
+            ->assertSee('Maksimal 5 MB')
             ->assertDontSee('preview-file')
             ->assertSee('Upload Foto');
 
@@ -106,6 +108,17 @@ class ProfileTest extends TestCase
         Storage::disk('public')->assertMissing($firstPhotoPath);
         Storage::disk('public')->assertExists($newPhotoPath);
         $this->assertStringContainsString($newPhotoPath, $user->profile_photo_url);
+    }
+
+    public function test_profile_photo_upload_rejects_files_over_five_megabytes(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        Volt::test('profile.update-profile-information-form')
+            ->set('photo', UploadedFile::fake()->image('large-profile.jpg')->size(5121))
+            ->call('updateProfilePhoto')
+            ->assertHasErrors(['photo' => 'max']);
     }
 
     public function test_profile_photo_is_rendered_in_the_navbar_and_user_list(): void
