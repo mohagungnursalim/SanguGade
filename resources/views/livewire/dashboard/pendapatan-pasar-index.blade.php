@@ -553,8 +553,8 @@
                     x-data="{ uploadProgress: 0, isUploading: false, selectedImagePreview: null, originalSizeLabel: '', compressedSizeLabel: '' }"
                     x-effect="if (!modalOpen && selectedImagePreview) { URL.revokeObjectURL(selectedImagePreview); selectedImagePreview = null }"
                     x-on:livewire-upload-start="isUploading = true; uploadProgress = 0"
-                    x-on:livewire-upload-progress="uploadProgress = $event.detail.progress"
-                    x-on:livewire-upload-finish="isUploading = false; uploadProgress = 0"
+                    x-on:livewire-upload-progress="uploadProgress = Math.min(100, Math.max(0, $event.detail.progress))"
+                    x-on:livewire-upload-finish="uploadProgress = 100; setTimeout(() => { isUploading = false; uploadProgress = 0 }, 400)"
                     x-on:livewire-upload-error="isUploading = false; uploadProgress = 0"
                     class="p-6 space-y-5">
                     {{-- 1. IDENTITAS SSRD & PASAR --}}
@@ -829,15 +829,16 @@
                                                     selectedImagePreview = URL.createObjectURL(compressedFile);
 
                                                     $wire.upload('bukti_ssrd', compressedFile, () => {
-                                                        isUploading = false;
+                                                        uploadProgress = 100;
                                                         input.value = '';
+                                                        setTimeout(() => { isUploading = false; uploadProgress = 0 }, 400);
                                                     }, () => {
                                                         isUploading = false;
                                                         uploadProgress = 0;
                                                         input.value = '';
                                                         $dispatch('notify', { type: 'error', message: 'Gagal mengunggah bukti SSRD.' });
                                                     }, (event) => {
-                                                        uploadProgress = event.detail.progress;
+                                                        uploadProgress = Math.min(100, Math.max(0, event.detail.progress));
                                                     });
                                                 } catch (e) {
                                                     isUploading = false;
@@ -855,14 +856,14 @@
                                     </div>
                                     <div x-show="isUploading" x-cloak class="flex items-center justify-center gap-2 text-emerald-600 text-xs py-2">
                                         <i class="fas fa-spinner fa-spin"></i>
-                                        Mengunggah... <span x-text="uploadProgress"></span>%
+                                        Mengunggah... <span x-text="Math.max(1, Math.min(100, Math.round(uploadProgress)))"></span>%
                                     </div>
                                 </div>
-                                <div x-show="isUploading && uploadProgress > 0" class="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
+                                <div x-show="isUploading" class="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
                                     <div
                                         class="h-1.5 rounded-full transition-all duration-75"
                                         :class="uploadProgress < 100 ? 'bg-emerald-500' : 'bg-green-500'"
-                                        :style="'width:' + uploadProgress + '%'"
+                                        :style="'width:' + Math.max(1, Math.min(100, Math.round(uploadProgress))) + '%'"
                                     ></div>
                                 </div>
                                 <div x-show="selectedImagePreview" x-cloak class="mt-3 flex items-center gap-3">
@@ -965,8 +966,8 @@
                     x-data="{ uploadProgress: 0, isUploading: false, selectedImagePreview: null, originalSizeLabel: '', compressedSizeLabel: '' }"
                     x-effect="if (!modalOpen && selectedImagePreview) { URL.revokeObjectURL(selectedImagePreview); selectedImagePreview = null }"
                     x-on:livewire-upload-start="isUploading = true; uploadProgress = 0"
-                    x-on:livewire-upload-progress="uploadProgress = $event.detail.progress"
-                    x-on:livewire-upload-finish="isUploading = false; uploadProgress = 0"
+                    x-on:livewire-upload-progress="uploadProgress = Math.min(100, Math.max(0, $event.detail.progress))"
+                    x-on:livewire-upload-finish="uploadProgress = 100; setTimeout(() => { isUploading = false; uploadProgress = 0 }, 400)"
                     x-on:livewire-upload-error="isUploading = false; uploadProgress = 0"
                     class="p-6 space-y-5">
                     {{-- 1. IDENTITAS SSRD & PASAR (EDIT) --}}
@@ -1247,15 +1248,16 @@
                                                     selectedImagePreview = URL.createObjectURL(compressedFile);
 
                                                     $wire.upload('edit_bukti_ssrd', compressedFile, () => {
-                                                        isUploading = false;
+                                                        uploadProgress = 100;
                                                         input.value = '';
+                                                        setTimeout(() => { isUploading = false; uploadProgress = 0 }, 400);
                                                     }, () => {
                                                         isUploading = false;
                                                         uploadProgress = 0;
                                                         input.value = '';
                                                         $dispatch('notify', { type: 'error', message: 'Gagal mengunggah bukti SSRD.' });
                                                     }, (event) => {
-                                                        uploadProgress = event.detail.progress;
+                                                        uploadProgress = Math.min(100, Math.max(0, event.detail.progress));
                                                     });
                                                 } catch (e) {
                                                     isUploading = false;
@@ -1273,14 +1275,14 @@
                                     </div>
                                     <div x-show="isUploading" x-cloak class="flex items-center justify-center gap-2 text-amber-600 text-xs py-2">
                                         <i class="fas fa-spinner fa-spin"></i>
-                                        Mengunggah... <span x-text="uploadProgress"></span>%
+                                        Mengunggah... <span x-text="Math.max(1, Math.min(100, Math.round(uploadProgress)))"></span>%
                                     </div>
                                 </div>
-                                <div x-show="isUploading && uploadProgress > 0" class="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
+                                <div x-show="isUploading" class="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
                                     <div
                                         class="h-1.5 rounded-full transition-all duration-75"
                                         :class="uploadProgress < 100 ? 'bg-amber-500' : 'bg-green-500'"
-                                        :style="'width:' + uploadProgress + '%'"
+                                        :style="'width:' + Math.max(1, Math.min(100, Math.round(uploadProgress))) + '%'"
                                     ></div>
                                 </div>
                                 <div x-show="selectedImagePreview" x-cloak class="mt-3 flex items-center gap-3">
