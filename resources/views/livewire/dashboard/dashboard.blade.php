@@ -750,12 +750,38 @@
 
 @push('scripts')
 <script>
+// Penyimpanan instance Chart.js di luar state reaktif Alpine agar tidak terbungkus Proxy
+window.__dashboardCharts = window.__dashboardCharts || {
+    pendapatanLine: null,
+    rankingPasar: null,
+    jenisUsaha: null,
+    jenisSarana: null,
+    kondisiSarana: null,
+    statusPedagang: null,
+};
+
+function normalizeChartData(raw) {
+    if (!raw || typeof raw !== 'object') {
+        return { labels: ['-'], data: [0], total: 0, max: 0, avg: 0 };
+    }
+
+    const labels = Array.isArray(raw.labels) && raw.labels.length ? Array.from(raw.labels) : ['-'];
+    const data = Array.isArray(raw.data) && raw.data.length ? raw.data.map((v) => Number(v) || 0) : [0];
+
+    return {
+        labels,
+        data,
+        total: Number(raw.total) || 0,
+        max: Number(raw.max) || 0,
+        avg: Number(raw.avg) || 0,
+    };
+}
+
 /**
  * Alpine component untuk mengontrol Chart.js Line Chart
  */
 function chartManager() {
     return {
-        chartInstance: null,
         chartData: null,
 
         formatRupiah(val) {
@@ -764,7 +790,7 @@ function chartManager() {
 
         initChart(initialData) {
             if (initialData) {
-                this.chartData = initialData;
+                this.chartData = normalizeChartData(initialData);
             }
 
             const ctx = document.getElementById('pendapatanLineChart');
@@ -776,24 +802,22 @@ function chartManager() {
                 return;
             }
 
-            // Jika canvas sudah punya instance Chart.js sebelumnya, bersihkan agar tidak duplikasi
+            // Bersihkan instance Chart.js sebelumnya agar tidak duplikasi / stale state
             const existing = Chart.getChart(ctx);
             if (existing) {
                 existing.destroy();
             }
+            window.__dashboardCharts.pendapatanLine = null;
 
             const isDark = document.documentElement.classList.contains('dark');
             const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
             const textColor = isDark ? '#9ca3af' : '#4b5563';
 
-            const defaultLabels = (this.chartData && this.chartData.labels && this.chartData.labels.length) 
-                ? this.chartData.labels 
-                : ['-'];
-            const defaultData = (this.chartData && this.chartData.data && this.chartData.data.length) 
-                ? this.chartData.data 
-                : [0];
+            const current = normalizeChartData(this.chartData);
+            const defaultLabels = current.labels.slice();
+            const defaultData = current.data.slice();
 
-            this.chartInstance = new Chart(ctx, {
+            window.__dashboardCharts.pendapatanLine = new Chart(ctx, {
                 type: 'line',
                 data: {
                     labels: defaultLabels,
@@ -898,22 +922,11 @@ function chartManager() {
 
         updateChart(newData) {
             if (!newData) return;
-            this.chartData = newData;
+            const normalized = normalizeChartData(newData);
+            this.chartData = normalized;
 
-            const ctx = document.getElementById('pendapatanLineChart');
-            if (!this.chartInstance && ctx) {
-                this.initChart(newData);
-                return;
-            }
-
-            if (!this.chartInstance) return;
-
-            const labels = (newData.labels && newData.labels.length) ? newData.labels : ['-'];
-            const data = (newData.data && newData.data.length) ? newData.data : [0];
-
-            this.chartInstance.data.labels = labels;
-            this.chartInstance.data.datasets[0].data = data;
-            this.chartInstance.update();
+            // Re-render bersih dengan instance non-reaktif agar skala, tooltip, dan interaksi klik selalu akurat saat ganti filter
+            this.initChart(normalized);
         }
     };
 }
@@ -948,11 +961,6 @@ document.addEventListener('livewire:navigated', () => {
 function extraChartsManager() {
     return {
         chartsData: null,
-        rankingChartInstance: null,
-        jenisUsahaChartInstance: null,
-        jenisSaranaChartInstance: null,
-        kondisiSaranaChartInstance: null,
-        statusPedagangChartInstance: null,
 
         initCharts(initialData) {
             if (initialData) {
@@ -975,10 +983,10 @@ function extraChartsManager() {
                 const existing = Chart.getChart(barCtx);
                 if (existing) existing.destroy();
 
-                const barLabels = (this.chartsData?.rankingPasar?.labels?.length) ? this.chartsData.rankingPasar.labels : ['-'];
-                const barData = (this.chartsData?.rankingPasar?.data?.length) ? this.chartsData.rankingPasar.data : [0];
+                const barLabels = (this.chartsData?.rankingPasar?.labels?.length) ? Array.from(this.chartsData.rankingPasar.labels) : ['-'];
+                const barData = (this.chartsData?.rankingPasar?.data?.length) ? this.chartsData.rankingPasar.data.map((v) => Number(v) || 0) : [0];
 
-                this.rankingChartInstance = new Chart(barCtx, {
+                window.__dashboardCharts.rankingPasar = new Chart(barCtx, {
                     type: 'bar',
                     data: {
                         labels: barLabels,
@@ -1055,10 +1063,10 @@ function extraChartsManager() {
                 const existing = Chart.getChart(pieCtx);
                 if (existing) existing.destroy();
 
-                const pieLabels = (this.chartsData?.jenisUsaha?.labels?.length) ? this.chartsData.jenisUsaha.labels : ['-'];
-                const pieData = (this.chartsData?.jenisUsaha?.data?.length) ? this.chartsData.jenisUsaha.data : [0];
+                const pieLabels = (this.chartsData?.jenisUsaha?.labels?.length) ? Array.from(this.chartsData.jenisUsaha.labels) : ['-'];
+                const pieData = (this.chartsData?.jenisUsaha?.data?.length) ? this.chartsData.jenisUsaha.data.map((v) => Number(v) || 0) : [0];
 
-                this.jenisUsahaChartInstance = new Chart(pieCtx, {
+                window.__dashboardCharts.jenisUsaha = new Chart(pieCtx, {
                     type: 'pie',
                     data: {
                         labels: pieLabels,
@@ -1096,10 +1104,10 @@ function extraChartsManager() {
                 const existing = Chart.getChart(donutCtx);
                 if (existing) existing.destroy();
 
-                const donutLabels = (this.chartsData?.jenisSarana?.labels?.length) ? this.chartsData.jenisSarana.labels : ['-'];
-                const donutData = (this.chartsData?.jenisSarana?.data?.length) ? this.chartsData.jenisSarana.data : [0];
+                const donutLabels = (this.chartsData?.jenisSarana?.labels?.length) ? Array.from(this.chartsData.jenisSarana.labels) : ['-'];
+                const donutData = (this.chartsData?.jenisSarana?.data?.length) ? this.chartsData.jenisSarana.data.map((v) => Number(v) || 0) : [0];
 
-                this.jenisSaranaChartInstance = new Chart(donutCtx, {
+                window.__dashboardCharts.jenisSarana = new Chart(donutCtx, {
                     type: 'doughnut',
                     data: {
                         labels: donutLabels,
@@ -1138,10 +1146,10 @@ function extraChartsManager() {
                 const existing = Chart.getChart(kondisiCtx);
                 if (existing) existing.destroy();
 
-                const kLabels = (this.chartsData?.kondisiSarana?.labels?.length) ? this.chartsData.kondisiSarana.labels : ['-'];
-                const kData = (this.chartsData?.kondisiSarana?.data?.length) ? this.chartsData.kondisiSarana.data : [0];
+                const kLabels = (this.chartsData?.kondisiSarana?.labels?.length) ? Array.from(this.chartsData.kondisiSarana.labels) : ['-'];
+                const kData = (this.chartsData?.kondisiSarana?.data?.length) ? this.chartsData.kondisiSarana.data.map((v) => Number(v) || 0) : [0];
 
-                this.kondisiSaranaChartInstance = new Chart(kondisiCtx, {
+                window.__dashboardCharts.kondisiSarana = new Chart(kondisiCtx, {
                     type: 'pie',
                     data: {
                         labels: kLabels,
@@ -1188,11 +1196,11 @@ function extraChartsManager() {
             const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
             const textColor = isDark ? '#9ca3af' : '#4b5563';
 
-            const sLabels = (dataObj?.labels?.length) ? dataObj.labels : ['-'];
-            const sAktif = (dataObj?.aktif?.length) ? dataObj.aktif : [0];
-            const sKeluar = (dataObj?.keluar?.length) ? dataObj.keluar : [0];
+            const sLabels = (dataObj?.labels?.length) ? Array.from(dataObj.labels) : ['-'];
+            const sAktif = (dataObj?.aktif?.length) ? dataObj.aktif.map((v) => Number(v) || 0) : [0];
+            const sKeluar = (dataObj?.keluar?.length) ? dataObj.keluar.map((v) => Number(v) || 0) : [0];
 
-            this.statusPedagangChartInstance = new Chart(statusCtx, {
+            window.__dashboardCharts.statusPedagang = new Chart(statusCtx, {
                 type: 'bar',
                 data: {
                     labels: sLabels,
@@ -1266,10 +1274,10 @@ function extraChartsManager() {
                 const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
                 const textColor = isDark ? '#9ca3af' : '#4b5563';
 
-                const barLabels = (newCharts.rankingPasar.labels?.length) ? newCharts.rankingPasar.labels : ['-'];
-                const barData = (newCharts.rankingPasar.data?.length) ? newCharts.rankingPasar.data : [0];
+                const barLabels = (newCharts.rankingPasar.labels?.length) ? Array.from(newCharts.rankingPasar.labels) : ['-'];
+                const barData = (newCharts.rankingPasar.data?.length) ? newCharts.rankingPasar.data.map((v) => Number(v) || 0) : [0];
 
-                this.rankingChartInstance = new Chart(barCtx, {
+                window.__dashboardCharts.rankingPasar = new Chart(barCtx, {
                     type: 'bar',
                     data: {
                         labels: barLabels,
@@ -1341,30 +1349,33 @@ function extraChartsManager() {
             }
 
             // Update Jenis Usaha Pie
-            if (this.jenisUsahaChartInstance && newCharts.jenisUsaha) {
-                const labels = (newCharts.jenisUsaha.labels && newCharts.jenisUsaha.labels.length) ? newCharts.jenisUsaha.labels : ['-'];
-                const data = (newCharts.jenisUsaha.data && newCharts.jenisUsaha.data.length) ? newCharts.jenisUsaha.data : [0];
-                this.jenisUsahaChartInstance.data.labels = labels;
-                this.jenisUsahaChartInstance.data.datasets[0].data = data;
-                this.jenisUsahaChartInstance.update();
+            const jenisUsahaChart = window.__dashboardCharts.jenisUsaha;
+            if (jenisUsahaChart && newCharts.jenisUsaha) {
+                const labels = (newCharts.jenisUsaha.labels && newCharts.jenisUsaha.labels.length) ? Array.from(newCharts.jenisUsaha.labels) : ['-'];
+                const data = (newCharts.jenisUsaha.data && newCharts.jenisUsaha.data.length) ? newCharts.jenisUsaha.data.map((v) => Number(v) || 0) : [0];
+                jenisUsahaChart.data.labels = labels;
+                jenisUsahaChart.data.datasets[0].data = data;
+                jenisUsahaChart.update();
             }
 
             // Update Jenis Sarana Donut
-            if (this.jenisSaranaChartInstance && newCharts.jenisSarana) {
-                const labels = (newCharts.jenisSarana.labels && newCharts.jenisSarana.labels.length) ? newCharts.jenisSarana.labels : ['-'];
-                const data = (newCharts.jenisSarana.data && newCharts.jenisSarana.data.length) ? newCharts.jenisSarana.data : [0];
-                this.jenisSaranaChartInstance.data.labels = labels;
-                this.jenisSaranaChartInstance.data.datasets[0].data = data;
-                this.jenisSaranaChartInstance.update();
+            const jenisSaranaChart = window.__dashboardCharts.jenisSarana;
+            if (jenisSaranaChart && newCharts.jenisSarana) {
+                const labels = (newCharts.jenisSarana.labels && newCharts.jenisSarana.labels.length) ? Array.from(newCharts.jenisSarana.labels) : ['-'];
+                const data = (newCharts.jenisSarana.data && newCharts.jenisSarana.data.length) ? newCharts.jenisSarana.data.map((v) => Number(v) || 0) : [0];
+                jenisSaranaChart.data.labels = labels;
+                jenisSaranaChart.data.datasets[0].data = data;
+                jenisSaranaChart.update();
             }
 
             // Update Kondisi Sarana Pie
-            if (this.kondisiSaranaChartInstance && newCharts.kondisiSarana) {
-                const labels = (newCharts.kondisiSarana.labels && newCharts.kondisiSarana.labels.length) ? newCharts.kondisiSarana.labels : ['-'];
-                const data = (newCharts.kondisiSarana.data && newCharts.kondisiSarana.data.length) ? newCharts.kondisiSarana.data : [0];
-                this.kondisiSaranaChartInstance.data.labels = labels;
-                this.kondisiSaranaChartInstance.data.datasets[0].data = data;
-                this.kondisiSaranaChartInstance.update();
+            const kondisiSaranaChart = window.__dashboardCharts.kondisiSarana;
+            if (kondisiSaranaChart && newCharts.kondisiSarana) {
+                const labels = (newCharts.kondisiSarana.labels && newCharts.kondisiSarana.labels.length) ? Array.from(newCharts.kondisiSarana.labels) : ['-'];
+                const data = (newCharts.kondisiSarana.data && newCharts.kondisiSarana.data.length) ? newCharts.kondisiSarana.data.map((v) => Number(v) || 0) : [0];
+                kondisiSaranaChart.data.labels = labels;
+                kondisiSaranaChart.data.datasets[0].data = data;
+                kondisiSaranaChart.update();
             }
 
             // Update Status Pedagang Grouped Bar
