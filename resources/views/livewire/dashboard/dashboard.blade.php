@@ -909,21 +909,39 @@ function chartManager() {
                 this.chartData = normalizeChartData(initialData);
             }
 
-            const ctx = document.getElementById('pendapatanLineChart');
-            if (!ctx) return;
+            if (window.__dashboardLineInitTimer) {
+                clearTimeout(window.__dashboardLineInitTimer);
+                window.__dashboardLineInitTimer = null;
+            }
+
+            const oldCanvas = document.getElementById('pendapatanLineChart');
+            if (!oldCanvas) return;
 
             // Pastikan library Chart.js sudah termuat
             if (typeof Chart === 'undefined') {
-                setTimeout(() => this.initChart(initialData), 100);
+                window.__dashboardLineInitTimer = setTimeout(() => this.initChart(initialData), 100);
                 return;
             }
 
-            // Bersihkan instance Chart.js sebelumnya agar tidak duplikasi / stale state
-            const existing = Chart.getChart(ctx);
+            // Bersihkan SEMUA instance Chart.js sebelumnya (registry + referensi global)
+            const existing = Chart.getChart(oldCanvas);
             if (existing) {
                 existing.destroy();
             }
+            if (window.__dashboardCharts.pendapatanLine && window.__dashboardCharts.pendapatanLine !== existing) {
+                window.__dashboardCharts.pendapatanLine.destroy();
+            }
             window.__dashboardCharts.pendapatanLine = null;
+
+            // Ganti elemen <canvas> agar tidak ada listener mousemove/click/resize lama yang tersisa (orphan)
+            const container = oldCanvas.parentElement;
+            let ctx = oldCanvas;
+            if (container) {
+                const freshCanvas = document.createElement('canvas');
+                freshCanvas.id = 'pendapatanLineChart';
+                container.replaceChildren(freshCanvas);
+                ctx = freshCanvas;
+            }
 
             const theme = getChartTheme();
             const gridColor = theme.gridColor;
@@ -967,15 +985,10 @@ function chartManager() {
                     responsive: true,
                     maintainAspectRatio: false,
                     animation: {
-                        duration: 300,
-                    },
-                    hover: {
-                        mode: 'nearest',
-                        intersect: false,
+                        duration: 250,
                     },
                     interaction: {
-                        mode: 'nearest',
-                        axis: 'x',
+                        mode: 'index',
                         intersect: false,
                     },
                     plugins: {
@@ -984,8 +997,7 @@ function chartManager() {
                         },
                         tooltip: {
                             enabled: true,
-                            mode: 'nearest',
-                            axis: 'x',
+                            mode: 'index',
                             intersect: false,
                             backgroundColor: theme.tooltipBg,
                             titleColor: theme.tooltipTitle,
