@@ -760,6 +760,122 @@ window.__dashboardCharts = window.__dashboardCharts || {
     statusPedagang: null,
 };
 
+function getChartTheme() {
+    const isDark = document.documentElement.classList.contains('dark');
+    return {
+        isDark,
+        gridColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+        textColor: isDark ? '#d1d5db' : '#4b5563',
+        borderColor: isDark ? '#1f2937' : '#ffffff',
+        pointBorderColor: isDark ? '#1f2937' : '#ffffff',
+        lineColor: isDark ? '#10b981' : '#059669',
+        lineGradientTop: isDark ? 'rgba(16, 185, 129, 0.30)' : 'rgba(5, 150, 105, 0.35)',
+        tooltipBg: isDark ? '#0f172a' : '#111827',
+        tooltipTitle: '#ffffff',
+        tooltipBody: isDark ? '#e5e7eb' : '#f3f4f6',
+        tooltipBorder: isDark ? '#334155' : 'transparent',
+        tooltipBorderWidth: isDark ? 1 : 0,
+    };
+}
+
+function applyThemeToExistingCharts() {
+    const theme = getChartTheme();
+    const charts = window.__dashboardCharts || {};
+
+    if (charts.pendapatanLine) {
+        const c = charts.pendapatanLine;
+        const ds = c.data.datasets[0];
+        if (ds) {
+            ds.borderColor = theme.lineColor;
+            ds.pointBackgroundColor = theme.lineColor;
+            ds.pointBorderColor = theme.pointBorderColor;
+        }
+        if (c.options.scales?.x) {
+            c.options.scales.x.grid.color = theme.gridColor;
+            c.options.scales.x.ticks.color = theme.textColor;
+        }
+        if (c.options.scales?.y) {
+            c.options.scales.y.grid.color = theme.gridColor;
+            c.options.scales.y.ticks.color = theme.textColor;
+        }
+        if (c.options.plugins?.tooltip) {
+            c.options.plugins.tooltip.backgroundColor = theme.tooltipBg;
+            c.options.plugins.tooltip.titleColor = theme.tooltipTitle;
+            c.options.plugins.tooltip.borderColor = theme.tooltipBorder;
+            c.options.plugins.tooltip.borderWidth = theme.tooltipBorderWidth;
+        }
+        c.update('none');
+    }
+
+    if (charts.rankingPasar) {
+        const c = charts.rankingPasar;
+        if (c.options.scales?.x) {
+            c.options.scales.x.grid.color = theme.gridColor;
+            c.options.scales.x.ticks.color = theme.textColor;
+        }
+        if (c.options.scales?.y) {
+            c.options.scales.y.ticks.color = theme.textColor;
+        }
+        if (c.options.plugins?.tooltip) {
+            c.options.plugins.tooltip.backgroundColor = theme.tooltipBg;
+            c.options.plugins.tooltip.titleColor = theme.tooltipTitle;
+            c.options.plugins.tooltip.borderColor = theme.tooltipBorder;
+            c.options.plugins.tooltip.borderWidth = theme.tooltipBorderWidth;
+        }
+        c.update('none');
+    }
+
+    ['jenisUsaha', 'jenisSarana', 'kondisiSarana'].forEach((key) => {
+        const c = charts[key];
+        if (!c) return;
+        if (c.data.datasets[0]) {
+            c.data.datasets[0].borderColor = theme.borderColor;
+        }
+        if (c.options.plugins?.legend?.labels) {
+            c.options.plugins.legend.labels.color = theme.textColor;
+        }
+        if (c.options.plugins?.tooltip) {
+            c.options.plugins.tooltip.backgroundColor = theme.tooltipBg;
+            c.options.plugins.tooltip.titleColor = theme.tooltipTitle;
+            c.options.plugins.tooltip.bodyColor = theme.tooltipBody;
+            c.options.plugins.tooltip.borderColor = theme.tooltipBorder;
+            c.options.plugins.tooltip.borderWidth = theme.tooltipBorderWidth;
+        }
+        c.update('none');
+    });
+
+    if (charts.statusPedagang) {
+        const c = charts.statusPedagang;
+        if (c.options.scales?.x) {
+            c.options.scales.x.ticks.color = theme.textColor;
+        }
+        if (c.options.scales?.y) {
+            c.options.scales.y.grid.color = theme.gridColor;
+            c.options.scales.y.ticks.color = theme.textColor;
+        }
+        if (c.options.plugins?.legend?.labels) {
+            c.options.plugins.legend.labels.color = theme.textColor;
+        }
+        if (c.options.plugins?.tooltip) {
+            c.options.plugins.tooltip.backgroundColor = theme.tooltipBg;
+            c.options.plugins.tooltip.titleColor = theme.tooltipTitle;
+            c.options.plugins.tooltip.borderColor = theme.tooltipBorder;
+            c.options.plugins.tooltip.borderWidth = theme.tooltipBorderWidth;
+        }
+        c.update('none');
+    }
+}
+
+if (!window.__dashboardThemeObserver) {
+    window.__dashboardThemeObserver = new MutationObserver(() => {
+        applyThemeToExistingCharts();
+    });
+    window.__dashboardThemeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class'],
+    });
+}
+
 function normalizeChartData(raw) {
     if (!raw || typeof raw !== 'object') {
         return { labels: ['-'], data: [0], total: 0, max: 0, avg: 0 };
@@ -809,9 +925,9 @@ function chartManager() {
             }
             window.__dashboardCharts.pendapatanLine = null;
 
-            const isDark = document.documentElement.classList.contains('dark');
-            const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
-            const textColor = isDark ? '#9ca3af' : '#4b5563';
+            const theme = getChartTheme();
+            const gridColor = theme.gridColor;
+            const textColor = theme.textColor;
 
             const current = normalizeChartData(this.chartData);
             const defaultLabels = current.labels.slice();
@@ -824,21 +940,22 @@ function chartManager() {
                     datasets: [{
                         label: 'Pendapatan Retribusi (Rp)',
                         data: defaultData,
-                        borderColor: '#059669', // Emerald 600
+                        borderColor: theme.lineColor,
                         backgroundColor: (context) => {
                             const chart = context.chart;
                             const {ctx, chartArea} = chart;
                             if (!chartArea) return null;
+                            const t = getChartTheme();
                             const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-                            gradient.addColorStop(0, 'rgba(5, 150, 105, 0.35)');
+                            gradient.addColorStop(0, t.lineGradientTop);
                             gradient.addColorStop(1, 'rgba(5, 150, 105, 0.00)');
                             return gradient;
                         },
                         borderWidth: 2.5,
                         fill: true,
                         tension: 0.20,
-                        pointBackgroundColor: '#059669',
-                        pointBorderColor: '#ffffff',
+                        pointBackgroundColor: theme.lineColor,
+                        pointBorderColor: theme.pointBorderColor,
                         pointBorderWidth: 2,
                         pointRadius: 4,
                         pointHoverRadius: 6,
@@ -870,9 +987,11 @@ function chartManager() {
                             mode: 'nearest',
                             axis: 'x',
                             intersect: false,
-                            backgroundColor: '#111827',
-                            titleColor: '#ffffff',
+                            backgroundColor: theme.tooltipBg,
+                            titleColor: theme.tooltipTitle,
                             bodyColor: '#10b981',
+                            borderColor: theme.tooltipBorder,
+                            borderWidth: theme.tooltipBorderWidth,
                             padding: 10,
                             boxPadding: 4,
                             callbacks: {
@@ -972,10 +1091,10 @@ function extraChartsManager() {
                 return;
             }
 
-            const isDark = document.documentElement.classList.contains('dark');
-            const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
-            const textColor = isDark ? '#9ca3af' : '#4b5563';
-            const borderColor = isDark ? '#1f2937' : '#ffffff';
+            const theme = getChartTheme();
+            const gridColor = theme.gridColor;
+            const textColor = theme.textColor;
+            const borderColor = theme.borderColor;
 
             // 1. Ranking Bar Chart
             const barCtx = document.getElementById('rankingPasarBarChart');
@@ -1020,9 +1139,11 @@ function extraChartsManager() {
                                 mode: 'nearest',
                                 axis: 'y',
                                 intersect: false,
-                                backgroundColor: '#111827',
-                                titleColor: '#ffffff',
+                                backgroundColor: theme.tooltipBg,
+                                titleColor: theme.tooltipTitle,
                                 bodyColor: '#10b981',
+                                borderColor: theme.tooltipBorder,
+                                borderWidth: theme.tooltipBorderWidth,
                                 padding: 10,
                                 boxPadding: 4,
                                 callbacks: {
@@ -1086,6 +1207,13 @@ function extraChartsManager() {
                                 labels: { color: textColor, font: { size: 11 }, boxWidth: 12, padding: 12 }
                             },
                             tooltip: {
+                                backgroundColor: theme.tooltipBg,
+                                titleColor: theme.tooltipTitle,
+                                bodyColor: theme.tooltipBody,
+                                borderColor: theme.tooltipBorder,
+                                borderWidth: theme.tooltipBorderWidth,
+                                padding: 10,
+                                boxPadding: 4,
                                 callbacks: {
                                     label: function(context) {
                                         let val = context.raw || 0;
@@ -1128,6 +1256,13 @@ function extraChartsManager() {
                                 labels: { color: textColor, font: { size: 11 }, boxWidth: 12, padding: 12 }
                             },
                             tooltip: {
+                                backgroundColor: theme.tooltipBg,
+                                titleColor: theme.tooltipTitle,
+                                bodyColor: theme.tooltipBody,
+                                borderColor: theme.tooltipBorder,
+                                borderWidth: theme.tooltipBorderWidth,
+                                padding: 10,
+                                boxPadding: 4,
                                 callbacks: {
                                     label: function(context) {
                                         let val = context.raw || 0;
@@ -1169,6 +1304,13 @@ function extraChartsManager() {
                                 labels: { color: textColor, font: { size: 11 }, boxWidth: 12, padding: 12 }
                             },
                             tooltip: {
+                                backgroundColor: theme.tooltipBg,
+                                titleColor: theme.tooltipTitle,
+                                bodyColor: theme.tooltipBody,
+                                borderColor: theme.tooltipBorder,
+                                borderWidth: theme.tooltipBorderWidth,
+                                padding: 10,
+                                boxPadding: 4,
                                 callbacks: {
                                     label: function(context) {
                                         let val = context.raw || 0;
@@ -1192,9 +1334,9 @@ function extraChartsManager() {
             const existing = Chart.getChart(statusCtx);
             if (existing) existing.destroy();
 
-            const isDark = document.documentElement.classList.contains('dark');
-            const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
-            const textColor = isDark ? '#9ca3af' : '#4b5563';
+            const theme = getChartTheme();
+            const gridColor = theme.gridColor;
+            const textColor = theme.textColor;
 
             const sLabels = (dataObj?.labels?.length) ? Array.from(dataObj.labels) : ['-'];
             const sAktif = (dataObj?.aktif?.length) ? dataObj.aktif.map((v) => Number(v) || 0) : [0];
@@ -1232,8 +1374,10 @@ function extraChartsManager() {
                             labels: { color: textColor, font: { size: 11 }, boxWidth: 12, padding: 12 }
                         },
                         tooltip: {
-                            backgroundColor: '#111827',
-                            titleColor: '#ffffff',
+                            backgroundColor: theme.tooltipBg,
+                            titleColor: theme.tooltipTitle,
+                            borderColor: theme.tooltipBorder,
+                            borderWidth: theme.tooltipBorderWidth,
                             padding: 10,
                             boxPadding: 4,
                             callbacks: {
@@ -1264,15 +1408,16 @@ function extraChartsManager() {
             if (!newCharts) return;
             this.chartsData = newCharts;
 
+            const theme = getChartTheme();
+
             // Re-render Ranking Bar agar layout scale Y & tooltip hit-area selalu presisi 100%
             const barCtx = document.getElementById('rankingPasarBarChart');
             if (barCtx && newCharts.rankingPasar) {
                 const existing = Chart.getChart(barCtx);
                 if (existing) existing.destroy();
 
-                const isDark = document.documentElement.classList.contains('dark');
-                const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
-                const textColor = isDark ? '#9ca3af' : '#4b5563';
+                const gridColor = theme.gridColor;
+                const textColor = theme.textColor;
 
                 const barLabels = (newCharts.rankingPasar.labels?.length) ? Array.from(newCharts.rankingPasar.labels) : ['-'];
                 const barData = (newCharts.rankingPasar.data?.length) ? newCharts.rankingPasar.data.map((v) => Number(v) || 0) : [0];
@@ -1311,9 +1456,11 @@ function extraChartsManager() {
                                 mode: 'nearest',
                                 axis: 'y',
                                 intersect: false,
-                                backgroundColor: '#111827',
-                                titleColor: '#ffffff',
+                                backgroundColor: theme.tooltipBg,
+                                titleColor: theme.tooltipTitle,
                                 bodyColor: '#10b981',
+                                borderColor: theme.tooltipBorder,
+                                borderWidth: theme.tooltipBorderWidth,
                                 padding: 10,
                                 boxPadding: 4,
                                 callbacks: {
@@ -1355,6 +1502,8 @@ function extraChartsManager() {
                 const data = (newCharts.jenisUsaha.data && newCharts.jenisUsaha.data.length) ? newCharts.jenisUsaha.data.map((v) => Number(v) || 0) : [0];
                 jenisUsahaChart.data.labels = labels;
                 jenisUsahaChart.data.datasets[0].data = data;
+                jenisUsahaChart.data.datasets[0].borderColor = theme.borderColor;
+                jenisUsahaChart.options.plugins.legend.labels.color = theme.textColor;
                 jenisUsahaChart.update();
             }
 
@@ -1365,6 +1514,8 @@ function extraChartsManager() {
                 const data = (newCharts.jenisSarana.data && newCharts.jenisSarana.data.length) ? newCharts.jenisSarana.data.map((v) => Number(v) || 0) : [0];
                 jenisSaranaChart.data.labels = labels;
                 jenisSaranaChart.data.datasets[0].data = data;
+                jenisSaranaChart.data.datasets[0].borderColor = theme.borderColor;
+                jenisSaranaChart.options.plugins.legend.labels.color = theme.textColor;
                 jenisSaranaChart.update();
             }
 
@@ -1375,6 +1526,8 @@ function extraChartsManager() {
                 const data = (newCharts.kondisiSarana.data && newCharts.kondisiSarana.data.length) ? newCharts.kondisiSarana.data.map((v) => Number(v) || 0) : [0];
                 kondisiSaranaChart.data.labels = labels;
                 kondisiSaranaChart.data.datasets[0].data = data;
+                kondisiSaranaChart.data.datasets[0].borderColor = theme.borderColor;
+                kondisiSaranaChart.options.plugins.legend.labels.color = theme.textColor;
                 kondisiSaranaChart.update();
             }
 

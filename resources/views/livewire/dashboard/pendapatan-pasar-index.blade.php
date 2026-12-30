@@ -307,6 +307,7 @@
                         <th class="px-3 py-3 border-r border-gray-700">No. Rekening</th>
                         <th class="px-3 py-3 border-r border-gray-700">Masa / Thn Retribusi</th>
                         <th class="px-3 py-3 border-r border-gray-700">Jenis & Ayat</th>
+                        <th class="px-3 py-3 border-r border-gray-700">Jenis Retribusi</th>
                         <th class="px-3 py-3 border-r border-gray-700 text-right">Jumlah Setor (Rp)</th>
                         <th class="px-3 py-3 border-r border-gray-700">Tgl Setor</th>
                         <th class="px-3 py-3 border-r border-gray-700">Penyetor / Petugas Bank</th>
@@ -361,6 +362,13 @@
                                 @if ($item->nomor_ayat)
                                     <div class="text-[10px] text-gray-400 mt-0.5">Ayat: {{ $item->nomor_ayat }}</div>
                                 @endif
+                            </td>
+
+                            {{-- Jenis Retribusi (Keterangan Tambahan) --}}
+                            <td class="px-3 py-3">
+                                <span class="text-gray-700 dark:text-gray-300">
+                                    {{ $item->keterangan ?: '-' }}
+                                </span>
                             </td>
 
                             {{-- Jumlah Retribusi --}}
@@ -436,7 +444,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="10" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
+                            <td colspan="11" class="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
                                 <div class="flex flex-col items-center gap-2">
                                     <i class="fa-solid fa-receipt text-4xl text-gray-300 dark:text-gray-600"></i>
                                     <p class="font-medium">Tidak ada data pendapatan SSRD yang sesuai.</p>
@@ -450,7 +458,7 @@
                 @if ($ssrdList->isNotEmpty())
                 <tfoot class="bg-gray-100 dark:bg-gray-900 font-bold text-xs text-gray-800 dark:text-gray-200">
                     <tr>
-                        <td colspan="6" class="px-3 py-2.5 text-right uppercase tracking-wider border-t border-gray-300 dark:border-gray-700">
+                        <td colspan="7" class="px-3 py-2.5 text-right uppercase tracking-wider border-t border-gray-300 dark:border-gray-700">
                             Subtotal Data Ditampilkan:
                         </td>
                         <td class="px-3 py-2.5 text-right text-emerald-600 dark:text-emerald-400 border-t border-gray-300 dark:border-gray-700">
