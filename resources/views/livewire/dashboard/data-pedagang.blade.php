@@ -251,7 +251,7 @@
                             {{ $item->nama }}
                         </td>
                         <td class="px-4 py-3 font-mono text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                            {{ $item->nik ?? '-' }}
+                            {{ $item->nik ? \Illuminate\Support\Str::mask($item->nik, '*', 4, max(0, strlen($item->nik) - 8)) : '-' }}
                         </td>
                         <td class="px-4 py-3 text-gray-600 dark:text-gray-300 min-w-[140px] max-w-xs truncate" title="{{ $item->alamat }}">
                             {{ $item->alamat ?? '-' }}
