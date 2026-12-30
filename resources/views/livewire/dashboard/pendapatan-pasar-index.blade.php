@@ -1487,8 +1487,11 @@
                     </div>
 
                     <template x-if="detailItem.keterangan">
-                        <div class="text-gray-500 italic text-[11px] pt-1">
-                            * Keterangan: <span x-text="detailItem.keterangan"></span>
+                        <div class="p-3.5 bg-gray-50 dark:bg-gray-900/60 rounded-lg border border-gray-200 dark:border-gray-700">
+                            <span class="text-gray-500 dark:text-gray-400 text-[10px] block uppercase tracking-wider font-bold mb-1">
+                                Keterangan
+                            </span>
+                            <p class="text-l font-bold text-black leading-relaxed whitespace-pre-line" x-text="detailItem.keterangan"></p>
                         </div>
                     </template>
                 </div>

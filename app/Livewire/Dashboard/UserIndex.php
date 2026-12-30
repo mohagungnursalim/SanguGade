@@ -2,12 +2,12 @@
 
 namespace App\Livewire\Dashboard;
 
-use Livewire\Component;
-use App\Models\User;
 use App\Helpers\PasarsCacheHelper;
 use App\Helpers\RolesCacheHelper;
 use App\Helpers\UsersCacheHelper;
+use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Livewire\Component;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
@@ -15,16 +15,30 @@ class UserIndex extends Component
 {
     public $roles = [];
 
+    public string $search = '';
+
+    public string $pasarFilter = '';
+
+    public string $perPage = '10';
+
+    public int $limit = 10;
+
     // Form inputs
     public $userId = null;
+
     public $name = '';
+
     public $email = '';
+
     public $password = '';
+
     public $role = '';
+
     public $pasar_id = null;
 
     // Delete confirmation
     public $deleteId = null;
+
     public $deleteName = '';
 
     // Role yang diizinkan untuk dipilih di form User Management
@@ -34,9 +48,9 @@ class UserIndex extends Component
     {
         return [
             'name' => 'required|string|min:3',
-            'email' => 'required|email|unique:users,email,' . $this->userId,
+            'email' => 'required|email|unique:users,email,'.$this->userId,
             'password' => $this->userId ? 'nullable|min:6' : 'required|min:6',
-            'role' => 'required|in:' . implode(',', self::$allowedRoles),
+            'role' => 'required|in:'.implode(',', self::$allowedRoles),
             'pasar_id' => $this->role === 'opd'
                 ? 'nullable|exists:pasars,id'
                 : 'required|exists:pasars,id',
@@ -65,6 +79,40 @@ class UserIndex extends Component
         }
 
         $this->roles = self::$allowedRoles;
+    }
+
+    public function updatedSearch(): void
+    {
+        $this->limit = (int) $this->perPage;
+    }
+
+    public function updatedPasarFilter(): void
+    {
+        $this->limit = (int) $this->perPage;
+    }
+
+    public function updatedPerPage(): void
+    {
+        if (! in_array($this->perPage, ['10', '20', '50'], true)) {
+            $this->perPage = '10';
+        }
+
+        $this->limit = (int) $this->perPage;
+    }
+
+    public function loadMore(): void
+    {
+        $users = UsersCacheHelper::getUsersWithRelations(
+            $this->search,
+            $this->pasarFilter !== '' ? (int) $this->pasarFilter : null,
+            $this->limit + 1
+        );
+
+        if ($users->count() <= $this->limit) {
+            return;
+        }
+
+        $this->limit += (int) $this->perPage;
     }
 
     public function save()
@@ -104,7 +152,7 @@ class UserIndex extends Component
             $user = User::find($this->deleteId);
 
             // Larang menghapus admin jika ada
-            if ($user && !$user->hasRole('admin')) {
+            if ($user && ! $user->hasRole('admin')) {
                 $user->delete();
 
                 UsersCacheHelper::refreshAll();
@@ -127,8 +175,16 @@ class UserIndex extends Component
 
     public function render()
     {
+        $users = UsersCacheHelper::getUsersWithRelations(
+            $this->search,
+            $this->pasarFilter !== '' ? (int) $this->pasarFilter : null,
+            $this->limit + 1
+        );
+        $hasMoreUsers = $users->count() > $this->limit;
+
         return view('livewire.dashboard.user-index', [
-            'users' => UsersCacheHelper::getAllUsersWithRelations(),
+            'users' => $users->take($this->limit),
+            'hasMoreUsers' => $hasMoreUsers,
             'pasars' => PasarsCacheHelper::getAllPasar(),
         ])->layout('layouts.dashboard.main');
     }
