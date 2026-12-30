@@ -130,11 +130,11 @@ new class extends Component
 
 <section>
     <header>
-        <h2 class="text-lg font-medium text-gray-900">
+        <h2 class="text-lg font-medium text-gray-900 dark:text-white">
             Informasi Profil
         </h2>
 
-        <p class="mt-1 text-sm text-gray-600">
+        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
             Perbarui foto, nama, dan alamat email akun Anda.
         </p>
     </header>
@@ -358,7 +358,7 @@ new class extends Component
                 </div>
                 <span class="pointer-events-none absolute inset-0 rounded-xl ring-0 ring-emerald-500/30 transition peer-focus-visible:ring-4"></span>
             </div>
-            <x-input-error class="mt-2" :messages="$errors->get('photo')" />
+            <x-input-error class="mt-2 dark:text-red-400" :messages="$errors->get('photo')" />
 
             <div class="flex items-center gap-3">
                 <span x-show="isUploading && !isSaving" class="inline-flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400" role="status" aria-live="polite">
@@ -368,7 +368,7 @@ new class extends Component
                 <span x-show="isSaving" class="inline-flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400" role="status" aria-live="polite">
                     <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Menyimpan foto...
                 </span>
-                <x-action-message on="profile-photo-updated">
+                <x-action-message class="dark:text-emerald-400" on="profile-photo-updated">
                     Foto profil berhasil diperbarui.
                 </x-action-message>
             </div>
@@ -378,7 +378,7 @@ new class extends Component
                     :style="'width:' + Math.max(1, Math.min(100, Math.round(uploadProgress))) + '%'"
                 ></div>
             </div>
-            <p x-show="uploadError" x-text="uploadError" class="text-xs text-red-600" role="alert"></p>
+            <p x-show="uploadError" x-text="uploadError" class="text-xs text-red-600 dark:text-red-400" role="alert"></p>
             <div x-show="localPhotoPreview" x-cloak class="flex items-center gap-3">
                 <button
                     type="button"
@@ -412,28 +412,28 @@ new class extends Component
 
     <form wire:submit="updateProfileInformation" class="mt-6 space-y-6">
         <div>
-            <x-input-label for="name" value="Nama" />
-            <x-text-input wire:model="name" id="name" name="name" type="text" class="mt-1 block w-full" required autofocus autocomplete="name" />
-            <x-input-error class="mt-2" :messages="$errors->get('name')" />
+            <x-input-label for="name" value="Nama" class="dark:text-gray-300" />
+            <x-text-input wire:model="name" id="name" name="name" type="text" class="mt-1 block w-full dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:focus:border-emerald-500 dark:focus:ring-emerald-500" required autofocus autocomplete="name" />
+            <x-input-error class="mt-2 dark:text-red-400" :messages="$errors->get('name')" />
         </div>
 
         <div>
-            <x-input-label for="email" value="Alamat Email" />
-            <x-text-input wire:model="email" id="email" name="email" type="email" class="mt-1 block w-full" required autocomplete="username" />
-            <x-input-error class="mt-2" :messages="$errors->get('email')" />
+            <x-input-label for="email" value="Alamat Email" class="dark:text-gray-300" />
+            <x-text-input wire:model="email" id="email" name="email" type="email" class="mt-1 block w-full dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400 dark:focus:border-emerald-500 dark:focus:ring-emerald-500" required autocomplete="username" />
+            <x-input-error class="mt-2 dark:text-red-400" :messages="$errors->get('email')" />
 
             @if (auth()->user() instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! auth()->user()->hasVerifiedEmail())
                 <div>
-                    <p class="text-sm mt-2 text-gray-800">
+                    <p class="text-sm mt-2 text-gray-800 dark:text-gray-200">
                         Alamat email Anda belum diverifikasi.
 
-                        <button wire:click.prevent="sendVerification" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        <button wire:click.prevent="sendVerification" class="underline text-sm text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800">
                             Klik di sini untuk mengirim ulang email verifikasi.
                         </button>
                     </p>
 
                     @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 font-medium text-sm text-green-600">
+                        <p class="mt-2 font-medium text-sm text-green-600 dark:text-green-400">
                             Tautan verifikasi baru telah dikirim ke alamat email Anda.
                         </p>
                     @endif
@@ -456,7 +456,7 @@ new class extends Component
                 </span>
             </button>
 
-            <x-action-message class="me-3" on="profile-updated">
+            <x-action-message class="me-3 dark:text-emerald-400" on="profile-updated">
                 Perubahan berhasil disimpan.
             </x-action-message>
         </div>
