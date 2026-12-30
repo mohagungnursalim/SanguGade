@@ -41,6 +41,49 @@
         </button>
     </div>
 
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+        <div class="sm:col-span-2 lg:col-span-2">
+            <label for="user-search" class="sr-only">Cari pengguna</label>
+            <div class="relative">
+                <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <input
+                    id="user-search"
+                    type="search"
+                    wire:model.live.debounce.300ms="search"
+                    placeholder="Cari nama, email, atau pasar..."
+                    class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 py-2 pl-9 pr-3 text-xs text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                >
+            </div>
+        </div>
+
+        <div>
+            <label for="user-market-filter" class="sr-only">Filter pasar</label>
+            <select
+                id="user-market-filter"
+                wire:model.live="pasarFilter"
+                class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-xs text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+            >
+                <option value="">Semua Pasar</option>
+                @foreach ($pasars as $pasar)
+                    <option value="{{ $pasar->id }}">{{ $pasar->nama_pasar }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
+            <label for="user-limit" class="sr-only">Jumlah pengguna per muat</label>
+            <select
+                id="user-limit"
+                wire:model.live="perPage"
+                class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 text-xs text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+            >
+                <option value="10">10 pengguna per muat</option>
+                <option value="20">20 pengguna per muat</option>
+                <option value="50">50 pengguna per muat</option>
+            </select>
+        </div>
+    </div>
+
     {{-- Table List Pengguna Non-Admin --}}
     <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
         <table class="w-full text-xs text-left">
@@ -145,8 +188,10 @@
                     <td colspan="6" class="px-4 py-12 text-center text-gray-400 dark:text-gray-500">
                         <div class="flex flex-col items-center gap-2">
                             <i class="fa-solid fa-users-slash text-3xl text-gray-300 dark:text-gray-600"></i>
-                            <p class="font-medium text-xs">Belum ada akun pengguna non-admin (OPD, Operator, Bapokting).</p>
-                            <p class="text-[11px] text-gray-400">Klik tombol "Tambah Pengguna" untuk membuat akun baru.</p>
+                            <p class="font-medium text-xs">Tidak ada pengguna yang cocok dengan pencarian atau filter ini.</p>
+                            @if ($search === '' && $pasarFilter === '')
+                                <p class="text-[11px] text-gray-400">Klik tombol "Tambah Pengguna" untuk membuat akun baru.</p>
+                            @endif
                         </div>
                     </td>
                 </tr>
@@ -154,6 +199,23 @@
             </tbody>
         </table>
     </div>
+
+    @if ($hasMoreUsers)
+        <div class="flex justify-center mt-4">
+            <button
+                type="button"
+                wire:click="loadMore"
+                wire:loading.attr="disabled"
+                wire:target="loadMore, search, pasarFilter, perPage"
+                class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50"
+            >
+                <span wire:loading.remove wire:target="loadMore">Muat lebih banyak</span>
+                <span wire:loading wire:target="loadMore" class="inline-flex items-center gap-2">
+                    <i class="fas fa-spinner fa-spin"></i> Memuat...
+                </span>
+            </button>
+        </div>
+    @endif
 
     {{-- =====================================================================
          MODAL ALPINE: TAMBAH & EDIT USER
