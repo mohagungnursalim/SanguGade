@@ -374,8 +374,33 @@
                 </div>
             </div>
 
-            <div wire:loading wire:target="timeframe, pasarId, selectedTahun, selectedBulan, startDate, endDate, setTimeframe" class="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 font-bold">
-                <i class="fas fa-spinner fa-spin"></i> Memperbarui data grafik...
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="inline-flex items-center gap-1 p-1 bg-gray-100 dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700"
+                     role="group"
+                     aria-label="Jenis grafik pendapatan">
+                    <button
+                        type="button"
+                        @click="setChartType('line')"
+                        :aria-pressed="chartType === 'line'"
+                        :class="chartType === 'line' ? 'bg-white dark:bg-gray-700 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'"
+                        class="px-2.5 py-1.5 text-xs font-bold rounded-md transition"
+                    >
+                        <i class="fa-solid fa-chart-line mr-1"></i> Line
+                    </button>
+                    <button
+                        type="button"
+                        @click="setChartType('bar')"
+                        :aria-pressed="chartType === 'bar'"
+                        :class="chartType === 'bar' ? 'bg-white dark:bg-gray-700 text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'"
+                        class="px-2.5 py-1.5 text-xs font-bold rounded-md transition"
+                    >
+                        <i class="fa-solid fa-chart-column mr-1"></i> Bar
+                    </button>
+                </div>
+
+                <div wire:loading wire:target="timeframe, pasarId, selectedTahun, selectedBulan, startDate, endDate, setTimeframe" class="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 font-bold">
+                    <i class="fas fa-spinner fa-spin"></i> Memperbarui data grafik...
+                </div>
             </div>
         </div>
 
@@ -786,8 +811,9 @@ function applyThemeToExistingCharts() {
         const c = charts.pendapatanLine;
         const ds = c.data.datasets[0];
         if (ds) {
-            ds.borderColor = theme.lineColor;
-            ds.pointBackgroundColor = theme.lineColor;
+            if (c.config.type === 'line') {
+                ds.borderColor = theme.lineColor;
+            }
             ds.pointBorderColor = theme.pointBorderColor;
         }
         if (c.options.scales?.x) {
@@ -894,14 +920,23 @@ function normalizeChartData(raw) {
 }
 
 /**
- * Alpine component untuk mengontrol Chart.js Line Chart
+ * Alpine component untuk mengontrol grafik pendapatan Chart.js
  */
 function chartManager() {
     return {
         chartData: null,
+        chartType: 'line',
 
         formatRupiah(val) {
             return 'Rp ' + Number(val || 0).toLocaleString('id-ID');
+        },
+
+        setChartType(type) {
+            if (type !== 'line' && type !== 'bar') return;
+            if (this.chartType === type) return;
+
+            this.chartType = type;
+            this.initChart(this.chartData);
         },
 
         initChart(initialData) {
@@ -950,32 +985,38 @@ function chartManager() {
             const current = normalizeChartData(this.chartData);
             const defaultLabels = current.labels.slice();
             const defaultData = current.data.slice();
+            const highestValue = Math.max(...defaultData);
+            const pointColors = defaultData.map((value) => value === highestValue ? '#f97316' : theme.lineColor);
+            const barColors = defaultData.map((value) => value === highestValue ? '#f97316' : '#10b981');
 
             window.__dashboardCharts.pendapatanLine = new Chart(ctx, {
-                type: 'line',
+                type: this.chartType,
                 data: {
                     labels: defaultLabels,
                     datasets: [{
                         label: 'Pendapatan Retribusi (Rp)',
                         data: defaultData,
-                        borderColor: theme.lineColor,
-                        backgroundColor: (context) => {
-                            const chart = context.chart;
-                            const {ctx, chartArea} = chart;
-                            if (!chartArea) return null;
-                            const t = getChartTheme();
-                            const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-                            gradient.addColorStop(0, t.lineGradientTop);
-                            gradient.addColorStop(1, 'rgba(5, 150, 105, 0.00)');
-                            return gradient;
-                        },
-                        borderWidth: 2.5,
-                        fill: true,
+                        borderColor: this.chartType === 'line' ? theme.lineColor : barColors,
+                        backgroundColor: this.chartType === 'line'
+                            ? (context) => {
+                                const chart = context.chart;
+                                const {ctx, chartArea} = chart;
+                                if (!chartArea) return null;
+                                const t = getChartTheme();
+                                const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                                gradient.addColorStop(0, t.lineGradientTop);
+                                gradient.addColorStop(1, 'rgba(5, 150, 105, 0.00)');
+                                return gradient;
+                            }
+                            : barColors,
+                        borderWidth: this.chartType === 'line' ? 2.5 : 0,
+                        borderRadius: this.chartType === 'bar' ? 6 : 0,
+                        fill: this.chartType === 'line',
                         tension: 0.20,
-                        pointBackgroundColor: theme.lineColor,
+                        pointBackgroundColor: pointColors,
                         pointBorderColor: theme.pointBorderColor,
                         pointBorderWidth: 2,
-                        pointRadius: 4,
+                        pointRadius: this.chartType === 'line' ? 4 : 0,
                         pointHoverRadius: 6,
                         pointHitRadius: 15,
                         spanGaps: true,
