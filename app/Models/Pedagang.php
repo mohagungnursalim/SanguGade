@@ -44,6 +44,7 @@ class Pedagang extends Model
     ];
 
     protected $casts = [
+        'nik' => 'encrypted',
         'ukuran' => 'float',
         'tarif_per_meter' => 'float',
         'tarif_bulanan' => 'float',
@@ -56,4 +57,3 @@ class Pedagang extends Model
         return $this->belongsTo(Pasar::class, 'pasar_id');
     }
 }
-

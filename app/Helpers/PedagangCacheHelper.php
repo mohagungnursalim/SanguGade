@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Cache;
 class PedagangCacheHelper
 {
     protected static int $ttl = 60 * 60 * 24 * 7; // 1 minggu
-    protected static string $baseKey = 'cache_pedagang';
+    protected static string $baseKey = 'cache_pedagang_encrypted';
 
     protected static function version(): int
     {
@@ -39,13 +39,13 @@ class PedagangCacheHelper
     public static function getAll(?int $pasarId = null): Collection
     {
         $suffix = 'all_' . ($pasarId ?? 'all');
-        $key = self::vKey($suffix);
 
-        return Cache::remember($key, self::$ttl, function () use ($pasarId) {
+        return Cache::remember(self::vKey($suffix), self::$ttl, function () use ($pasarId) {
             $query = Pedagang::with('pasar:id,nama_pasar')->orderBy('id');
             if ($pasarId !== null) {
                 $query->where('pasar_id', $pasarId);
             }
+
             return $query->get();
         });
     }
@@ -53,13 +53,13 @@ class PedagangCacheHelper
     public static function getTrashed(?int $pasarId = null): Collection
     {
         $suffix = 'trashed_' . ($pasarId ?? 'all');
-        $key = self::vKey($suffix);
 
-        return Cache::remember($key, self::$ttl, function () use ($pasarId) {
+        return Cache::remember(self::vKey($suffix), self::$ttl, function () use ($pasarId) {
             $query = Pedagang::onlyTrashed()->with('pasar:id,nama_pasar')->latest('deleted_at');
             if ($pasarId !== null) {
                 $query->where('pasar_id', $pasarId);
             }
+
             return $query->get();
         });
     }

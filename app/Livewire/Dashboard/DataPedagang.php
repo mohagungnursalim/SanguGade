@@ -8,7 +8,9 @@ use App\Helpers\PedagangCacheHelper;
 use App\Jobs\ExportPedagangJob;
 use App\Jobs\ImportPedagangJob;
 use App\Models\Pedagang;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Maatwebsite\Excel\Facades\Excel;
@@ -55,7 +57,7 @@ class DataPedagang extends Component
     {
         return [
             'nama' => 'required|string|max:255',
-            'nik' => 'nullable|string|max:20',
+            'nik' => 'nullable|digits:16',
             'alamat' => 'nullable|string|max:1000',
             'nama_tempat' => 'nullable|string|max:255',
             'jenis_sarana' => 'required|string|max:100',
@@ -76,7 +78,7 @@ class DataPedagang extends Component
         'nama.string' => 'Nama pedagang harus berupa teks.',
         'nama.max' => 'Nama pedagang maksimal 255 karakter.',
         'nik.string' => 'NIK harus berupa teks.',
-        'nik.max' => 'NIK maksimal 20 karakter.',
+        'nik.digits' => 'NIK harus terdiri dari 16 digit.',
         'alamat.string' => 'Alamat pedagang harus berupa teks.',
         'alamat.max' => 'Alamat pedagang maksimal 1.000 karakter.',
         'nama_tempat.string' => 'Nama tempat usaha harus berupa teks.',
@@ -384,7 +386,7 @@ class DataPedagang extends Component
     public function importExcel(): void
     {
         $user = auth()->user();
-        abort_if(!$user->can('create') && !$user->can('import'), 403, 'Tidak memiliki izin import.');
+        abort_if(!$user->can('create') || !$user->can('import'), 403, 'Tidak memiliki izin import.');
 
         $this->validate([
             'excelFile' => 'required|file|mimes:xlsx,xls|max:10240',
@@ -395,14 +397,24 @@ class DataPedagang extends Component
             'excelFile.max' => 'Ukuran file Excel maksimal 10 MB.',
         ]);
 
-        // Simpan file sementara di storage lokal
-        $path = $this->excelFile->store('temp_imports', 'local');
+        $extension = strtolower($this->excelFile->getClientOriginalExtension());
+        abort_unless(in_array($extension, ['xlsx', 'xls'], true), 422, 'Format file import tidak valid.');
+
+        $contents = file_get_contents($this->excelFile->getRealPath());
+        if ($contents === false) {
+            throw new \RuntimeException('File import tidak dapat dibaca.');
+        }
+
+        $path = 'temp_imports/' . Str::uuid() . '.enc';
+        if (! Storage::disk('local')->put($path, Crypt::encryptString($contents))) {
+            throw new \RuntimeException('File import terenkripsi gagal disimpan.');
+        }
 
         $userPasarId = $user->pasar_id;
         $isAdmin = $user->hasRole('admin');
 
         // Dispatch background Queue Job agar aman untuk data ribuan
-        ImportPedagangJob::dispatch($path, $userPasarId, $isAdmin);
+        ImportPedagangJob::dispatch($path, $extension, $userPasarId, $isAdmin);
 
         $this->reset('excelFile');
         $this->dispatch('excel-imported');
@@ -417,15 +429,15 @@ class DataPedagang extends Component
     public function exportExcel(): void
     {
         $user = auth()->user();
-        abort_if(!$user->can('read') && !$user->can('export'), 403, 'Tidak memiliki izin export.');
+        abort_if(!$user->can('read') || !$user->can('export'), 403, 'Tidak memiliki izin export.');
 
         $exportPasarId = (!$user->hasRole('admin') && $user->pasar_id)
             ? $user->pasar_id
             : $this->selectedPasarId;
 
-        $fileName = 'pedagang_export_' . date('Ymd_His') . '.xlsx';
+        $fileName = 'pedagang_export_' . $user->id . '_' . Str::uuid() . '.xlsx';
 
-        ExportPedagangJob::dispatch($exportPasarId, $fileName);
+        ExportPedagangJob::dispatch($exportPasarId, $fileName, $user->id);
 
         $this->lastExportFile = $fileName;
         $this->dispatch('export-queued');
@@ -434,9 +446,19 @@ class DataPedagang extends Component
 
     public function downloadExport(string $file)
     {
-        $path = storage_path('app/public/exports/' . basename($file));
-        if (file_exists($path)) {
-            return response()->download($path);
+        $user = auth()->user();
+        abort_if(! $user || ! $user->can('read') || ! $user->can('export'), 403, 'Tidak memiliki izin export.');
+        abort_unless(
+            preg_match(
+                '/\Apedagang_export_' . preg_quote((string) $user->id, '/') . '_[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.xlsx\z/',
+                $file
+            ) === 1,
+            404
+        );
+
+        $path = Storage::disk('local')->path('exports/' . $file);
+        if (is_file($path)) {
+            return response()->download($path)->deleteFileAfterSend(true);
         }
 
         $this->dispatch('notify', type: 'error', message: 'File export belum selesai diproses atau tidak ditemukan.');

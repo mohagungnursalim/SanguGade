@@ -14,6 +14,7 @@ use Maatwebsite\Excel\Concerns\WithChunkReading;
 class PedagangImport implements
     ToModel,
     WithHeadingRow,
+    WithValidation,
     SkipsEmptyRows,
     WithBatchInserts,
     WithChunkReading
@@ -23,6 +24,23 @@ class PedagangImport implements
 
     // Chunk reading per 500 rows — aman untuk file besar (ribuan pedagang)
     public function chunkSize(): int { return 500; }
+
+    public function rules(): array
+    {
+        return [
+            'nik' => ['nullable', 'digits:16'],
+        ];
+    }
+
+    public function prepareForValidation(array $row, int $index): array
+    {
+        if (isset($row['nik'])) {
+            $nik = trim((string) $row['nik']);
+            $row['nik'] = str_starts_with($nik, "'") ? substr($nik, 1) : $nik;
+        }
+
+        return $row;
+    }
 
     public function __construct(
         private ?int $userPasarId,
@@ -146,4 +164,3 @@ class PedagangImport implements
         return [$lat, $lng];
     }
 }
-

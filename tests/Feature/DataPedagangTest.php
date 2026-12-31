@@ -4,13 +4,18 @@ namespace Tests\Feature;
 
 use App\Jobs\ExportPedagangJob;
 use App\Jobs\ImportPedagangJob;
+use App\Helpers\PedagangCacheHelper;
 use App\Livewire\Dashboard\DataPedagang;
 use App\Models\Pasar;
 use App\Models\Pedagang;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
@@ -68,15 +73,101 @@ class DataPedagangTest extends TestCase
             ->assertDispatched('pedagang-saved')
             ->assertDispatched('notify');
 
+        $pedagang = Pedagang::where('nama', 'Budi Santoso')->firstOrFail();
+        $this->assertSame('7271012345678901', $pedagang->nik);
+        $this->assertNotSame('7271012345678901', DB::table('pedagangs')->where('id', $pedagang->id)->value('nik'));
+        $this->assertSame('text', Schema::getColumnType('pedagangs', 'nik'));
+
         $this->assertDatabaseHas('pedagangs', [
+            'id' => $pedagang->id,
             'nama' => 'Budi Santoso',
-            'nik' => '7271012345678901',
             'nama_tempat' => 'Kios A No 5',
             'jenis_sarana' => 'Kios',
             'jenis_usaha' => 'Sembako',
             'keterangan' => 'Aktif berjualan',
             'pasar_id' => $this->pasar->id,
         ]);
+    }
+
+    public function test_nik_must_be_exactly_16_digits(): void
+    {
+        Livewire::actingAs($this->adminUser)
+            ->test(DataPedagang::class)
+            ->set('nama', 'Budi Santoso')
+            ->set('nik', '12345')
+            ->set('jenis_sarana', 'Kios')
+            ->set('jenis_usaha', 'Sembako')
+            ->set('pasar_id', $this->pasar->id)
+            ->call('save')
+            ->assertHasErrors(['nik' => 'digits']);
+
+        $this->assertDatabaseCount('pedagangs', 0);
+    }
+
+    public function test_pedagang_cache_does_not_store_plaintext_nik(): void
+    {
+        Pedagang::create([
+            'nama' => 'Pedagang Cache',
+            'nik' => '7271012345678901',
+            'jenis_sarana' => 'Kios',
+            'jenis_usaha' => 'Sembako',
+            'pasar_id' => $this->pasar->id,
+        ]);
+
+        PedagangCacheHelper::getAll();
+        $cached = Cache::get('cache_pedagang_encrypted:v1:all_all');
+
+        $this->assertNotNull($cached);
+        $this->assertStringNotContainsString('7271012345678901', serialize($cached));
+        $this->assertSame('7271012345678901', $cached->first()->nik);
+    }
+
+    public function test_migration_encrypts_existing_plaintext_nik_values(): void
+    {
+        $id = DB::table('pedagangs')->insertGetId([
+            'nama' => 'Pedagang Legacy',
+            'nik' => '7271012345678901',
+            'jenis_sarana' => 'Kios',
+            'jenis_usaha' => 'Sembako',
+            'pasar_id' => $this->pasar->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $migration = require database_path('migrations/2026_12_31_015500_encrypt_pedagang_nik.php');
+        $migration->up();
+
+        $this->assertNotSame('7271012345678901', DB::table('pedagangs')->where('id', $id)->value('nik'));
+        $this->assertSame('7271012345678901', Pedagang::findOrFail($id)->nik);
+    }
+
+    public function test_migration_refuses_ciphertext_created_with_another_key(): void
+    {
+        $payloadFromAnotherKey = base64_encode(json_encode([
+            'iv' => base64_encode(random_bytes(16)),
+            'value' => base64_encode(random_bytes(32)),
+            'mac' => hash('sha256', random_bytes(32)),
+        ], JSON_THROW_ON_ERROR));
+
+        $id = DB::table('pedagangs')->insertGetId([
+            'nama' => 'Pedagang Key Mismatch',
+            'nik' => $payloadFromAnotherKey,
+            'jenis_sarana' => 'Kios',
+            'jenis_usaha' => 'Sembako',
+            'pasar_id' => $this->pasar->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $migration = require database_path('migrations/2026_12_31_015500_encrypt_pedagang_nik.php');
+        try {
+            $migration->up();
+            $this->fail('Migrasi harus berhenti untuk ciphertext dengan key yang tidak cocok.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('APP_KEY berbeda', $exception->getMessage());
+        }
+
+        $this->assertSame($payloadFromAnotherKey, DB::table('pedagangs')->where('id', $id)->value('nik'));
     }
 
     public function test_can_update_pedagang(): void
@@ -189,6 +280,13 @@ class DataPedagangTest extends TestCase
             ->assertDispatched('excel-imported');
 
         Queue::assertPushed(ImportPedagangJob::class);
+        Queue::assertPushed(ImportPedagangJob::class, function (ImportPedagangJob $job): bool {
+            $encryptedUpload = Storage::disk('local')->get($job->filePath);
+
+            return $job->fileExtension === 'xlsx'
+                && is_string($encryptedUpload)
+                && Crypt::decryptString($encryptedUpload) !== $encryptedUpload;
+        });
     }
 
     public function test_import_job_processes_records_and_upserts(): void
@@ -196,22 +294,33 @@ class DataPedagangTest extends TestCase
         Storage::fake('local');
 
         $csvContent = "Nama,NIK,Alamat Tinggal,Nama Tempat,Jenis Sarana,Ukuran,Tarif per meter,Total tarif bulanan,Jenis Usaha,Titik Kordinat,Alamat Usaha,Keterangan,Pasar\n"
-            . "Siti Aminah,7271023456789012,Jl. Melati,Los B No 2,Los,4,20000,80000,Sayuran,\"-0.891, 119.876\",Blok B No 2,Catatan impor,{$this->pasar->id}\n";
+            . "Siti Aminah,'7271023456789012,Jl. Melati,Los B No 2,Los,4,20000,80000,Sayuran,\"-0.891, 119.876\",Blok B No 2,Catatan impor,{$this->pasar->id}\n";
 
-        Storage::disk('local')->put('temp_imports/test.csv', $csvContent);
+        Storage::disk('local')->put(
+            'temp_imports/test.enc',
+            Crypt::encryptString($csvContent)
+        );
+        $this->assertStringNotContainsString(
+            '7271023456789012',
+            Storage::disk('local')->get('temp_imports/test.enc')
+        );
 
-        $job = new ImportPedagangJob('temp_imports/test.csv', $this->pasar->id, true);
+        $job = new ImportPedagangJob('temp_imports/test.enc', 'csv', $this->pasar->id, true);
         $job->handle();
 
+        $pedagang = Pedagang::where('nama', 'Siti Aminah')->firstOrFail();
+        $this->assertSame('7271023456789012', $pedagang->nik);
+        $this->assertNotSame('7271023456789012', DB::table('pedagangs')->where('id', $pedagang->id)->value('nik'));
         $this->assertDatabaseHas('pedagangs', [
+            'id' => $pedagang->id,
             'nama' => 'Siti Aminah',
-            'nik' => '7271023456789012',
             'nama_tempat' => 'Los B No 2',
             'jenis_sarana' => 'Los',
             'jenis_usaha' => 'Sayuran',
             'keterangan' => 'Catatan impor',
             'pasar_id' => $this->pasar->id,
         ]);
+        Storage::disk('local')->assertMissing('temp_imports/test.enc');
     }
 
     public function test_export_dispatches_queue_job(): void
@@ -243,14 +352,15 @@ class DataPedagangTest extends TestCase
             'pasar_id' => $this->pasar->id,
         ]);
 
-        $fileName = 'test_pedagang_export_' . uniqid() . '.xlsx';
-        $fullPath = storage_path('app/public/exports/' . $fileName);
+        $fileName = 'pedagang_export_' . $this->adminUser->id . '_' . \Illuminate\Support\Str::uuid() . '.xlsx';
+        $fullPath = storage_path('app/private/exports/' . $fileName);
 
         try {
-            $job = new ExportPedagangJob($this->pasar->id, $fileName);
+            $job = new ExportPedagangJob($this->pasar->id, $fileName, $this->adminUser->id);
             $job->handle();
 
             $this->assertFileExists($fullPath);
+            $this->assertSame(0600, fileperms($fullPath) & 0777);
 
             $zip = new \ZipArchive();
             $this->assertTrue($zip->open($fullPath) === true);
@@ -262,6 +372,7 @@ class DataPedagangTest extends TestCase
             $this->assertStringContainsString('Keterangan', $sheetXml);
             $this->assertStringContainsString('Kios C No 9', $sheetXml);
             $this->assertStringContainsString('Lunas bulan ini', $sheetXml);
+            $this->assertStringContainsString('7271099999999999', $sheetXml);
         } finally {
             if (file_exists($fullPath)) {
                 unlink($fullPath);
