@@ -64,17 +64,7 @@
     @can('read')
     {{-- ─── 4 KARTU STATISTIK ─────────────────────────────────────────────── --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 divide-x divide-gray-200 dark:divide-gray-700 mb-5 pb-5 border-b border-gray-200 dark:border-gray-700">
-        {{-- Total Pendapatan Seluruhnya --}}
-        <div class="px-4 py-2 first:pl-0">
-            <div>
-                <span class="text-xs text-gray-500 dark:text-gray-400">Total Akumulasi (Semua Pasar)</span>
-                <p class="text-lg font-bold text-gray-900 dark:text-white">
-                    Rp {{ number_format($totalNominalAll, 0, ',', '.') }}
-                </p>
-                <span class="text-[11px] text-gray-400">{{ $totalTransaksiAll }} Bukti Setoran</span>
-            </div>
-        </div>
-
+        
         {{-- Total Hasil Filter --}}
         <div class="px-4 py-2">
             <div>
@@ -89,7 +79,28 @@
                 <span class="text-[11px] text-gray-400">{{ $totalTransaksiFiltered }} Transaksi SSRD</span>
             </div>
         </div>
-
+        {{-- Rata-rata per Setoran --}}
+        <div class="px-4 py-2">
+            <div>
+                <span class="text-xs text-gray-500 dark:text-gray-400">Rata-rata Setoran</span>
+                <p class="text-lg font-bold text-green-600 dark:text-white">
+                    Rp {{ $totalTransaksiFiltered > 0 ? number_format($totalNominalFiltered / $totalTransaksiFiltered, 0, ',', '.') : '0' }}
+                </p>
+                <span class="text-[11px] text-gray-400">Pada filter aktif</span>
+            </div>
+        </div>
+        {{-- Total Pendapatan Seluruhnya --}}
+        <div class="px-4 py-2">
+            <div>
+                <span class="text-xs text-gray-500 dark:text-gray-400">Akumulasi Setoran Tahun Berjalan</span>
+                <p class="text-lg font-bold text-gray-900 dark:text-white">
+                    Rp {{ number_format($totalNominalCurrentYear, 0, ',', '.') }}
+                </p>
+                <span class="text-[11px] text-gray-400">{{ $totalTransaksiCurrentYear }} Bukti Setoran Semua Pasar</span>
+               
+            </div>
+        </div>
+        
         {{-- Pasar Terdaftar --}}
         <div class="px-4 py-2">
             <div>
@@ -101,16 +112,6 @@
             </div>
         </div>
 
-        {{-- Rata-rata per Setoran --}}
-        <div class="px-4 py-2">
-            <div>
-                <span class="text-xs text-gray-500 dark:text-gray-400">Rata-rata Setoran</span>
-                <p class="text-lg font-bold text-green-600 dark:text-white">
-                    Rp {{ $totalTransaksiFiltered > 0 ? number_format($totalNominalFiltered / $totalTransaksiFiltered, 0, ',', '.') : '0' }}
-                </p>
-                <span class="text-[11px] text-gray-400">Pada filter aktif</span>
-            </div>
-        </div>
     </div>
 
     {{-- =====================================================================

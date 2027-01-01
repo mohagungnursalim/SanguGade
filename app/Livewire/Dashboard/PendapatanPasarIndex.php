@@ -86,6 +86,7 @@ class PendapatanPasarIndex extends Component
     {
         $currentYear = (int) date('Y');
 
+        $this->filterTahun = (string) $currentYear;
         $this->tahun_ssrd = $currentYear;
         $this->tahun_retribusi = $currentYear;
         $this->tanggal_penyetoran = date('Y-m-d');
@@ -157,12 +158,12 @@ class PendapatanPasarIndex extends Component
         $this->reset([
             'search',
             'filterPasar',
-            'filterTahun',
             'filterStartDate',
             'filterEndDate',
             'filterJenis'
         ]);
 
+        $this->filterTahun = (string) date('Y');
         $this->resetLoadMore();
     }
 
@@ -678,8 +679,8 @@ class PendapatanPasarIndex extends Component
                 'namaPasarTerpilih' => null,
                 'totalNominalFiltered' => 0,
                 'totalTransaksiFiltered' => 0,
-                'totalNominalAll' => 0,
-                'totalTransaksiAll' => 0,
+                'totalNominalCurrentYear' => 0,
+                'totalTransaksiCurrentYear' => 0,
                 'ringkasanPerPasar' => collect(),
                 'detailPasar' => null,
                 'detailRiwayat' => collect(),
@@ -782,13 +783,20 @@ class PendapatanPasarIndex extends Component
         }
 
         // List Tahun dari Cache
+        $currentYear = (int) date('Y');
         $tahunList = $pasarScope === -1
-            ? [(int) date('Y')]
+            ? [$currentYear]
             : PendapatanCacheHelper::getTahunList($ownerId, $pasarScope);
+        $tahunList = collect($tahunList)
+            ->push($currentYear)
+            ->unique()
+            ->sortDesc()
+            ->values()
+            ->all();
 
-        $allTimeTotals = $pasarScope === -1
+        $currentYearTotals = $pasarScope === -1
             ? ['total_nominal' => 0.0, 'total_transaksi' => 0]
-            : PendapatanCacheHelper::getAllTimeTotals($ownerId, $pasarScope);
+            : PendapatanCacheHelper::getYearTotals($currentYear, $ownerId, $pasarScope);
 
         return view('livewire.dashboard.pendapatan-pasar-index', [
             'ssrdList'               => $ssrdList,
@@ -797,8 +805,8 @@ class PendapatanPasarIndex extends Component
             'namaPasarTerpilih'      => $namaPasarTerpilih,
             'totalNominalFiltered'   => $totalNominalFiltered,
             'totalTransaksiFiltered' => $totalTransaksiFiltered,
-            'totalNominalAll'        => $allTimeTotals['total_nominal'],
-            'totalTransaksiAll'      => $allTimeTotals['total_transaksi'],
+            'totalNominalCurrentYear' => $currentYearTotals['total_nominal'],
+            'totalTransaksiCurrentYear' => $currentYearTotals['total_transaksi'],
             'ringkasanPerPasar'      => $ringkasanPerPasar,
             'detailPasar'            => $detailPasar,
             'detailRiwayat'          => $detailRiwayat,
