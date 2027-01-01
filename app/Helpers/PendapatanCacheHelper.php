@@ -117,6 +117,35 @@ class PendapatanCacheHelper
     }
 
     /**
+     * Ambil total nominal dan transaksi untuk satu tahun SSRD/retribusi (cached).
+     *
+     * @return array{total_nominal: float, total_transaksi: int}
+     */
+    public static function getYearTotals(int $year, ?int $userId = null, ?int $pasarId = null): array
+    {
+        return Cache::remember(
+            self::vKey('year_totals_' . $year . '_' . self::scopeSuffix($userId, $pasarId)),
+            self::$ttl,
+            function () use ($year, $userId, $pasarId) {
+                $query = PendapatanPasar::query()
+                    ->selectRaw('COALESCE(SUM(jumlah_retribusi), 0) as total_nominal, COUNT(*) as total_transaksi')
+                    ->where(function (Builder $query) use ($year) {
+                        $query->where('tahun_ssrd', $year)
+                            ->orWhere('tahun_retribusi', $year);
+                    });
+                self::applyScope($query, $userId, $pasarId);
+
+                $totals = $query->first();
+
+                return [
+                    'total_nominal' => (float) $totals->total_nominal,
+                    'total_transaksi' => (int) $totals->total_transaksi,
+                ];
+            }
+        );
+    }
+
+    /**
      * Ambil statistik ringkasan kartu berdasarkan filter (cached progresif).
      * Cache key unik per kombinasi parameter filter.
      */

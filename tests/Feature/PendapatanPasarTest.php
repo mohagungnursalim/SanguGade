@@ -74,6 +74,54 @@ class PendapatanPasarTest extends TestCase
         $response = $this->actingAs($this->adminUser)->get(route('dashboard.pendapatan-pasar'));
         $response->assertOk();
         $response->assertSee('Pendapatan Pasar');
+        $response->assertSee('Akumulasi Setoran Tahun Berjalan');
+        $response->assertSee('Semua pasar; tidak terpengaruh filter.');
+    }
+
+    public function test_year_filter_defaults_and_resets_to_current_year(): void
+    {
+        $currentYear = (string) date('Y');
+
+        Livewire::actingAs($this->adminUser)
+            ->test(PendapatanPasarIndex::class)
+            ->assertSet('filterTahun', $currentYear)
+            ->assertSee('<option value="' . $currentYear . '">' . $currentYear . '</option>', false)
+            ->set('filterTahun', '2020')
+            ->set('search', 'keyword')
+            ->call('resetFilters')
+            ->assertSet('filterTahun', $currentYear)
+            ->assertSet('search', '');
+    }
+
+    public function test_current_year_accumulation_card_excludes_other_years_and_ignores_year_filter(): void
+    {
+        $currentYear = (int) date('Y');
+        $recordAttributes = [
+            'pasar_id' => $this->pasar->id,
+            'user_id' => $this->adminUser->id,
+            'jenis_retribusi' => 'SKRD',
+            'tanggal_penyetoran' => $currentYear . '-01-01',
+            'nama_penyetor' => 'Penyetor',
+        ];
+
+        PendapatanPasar::create($recordAttributes + [
+            'tahun_ssrd' => $currentYear,
+            'tahun_retribusi' => $currentYear,
+            'jumlah_retribusi' => 1200,
+        ]);
+        PendapatanPasar::create($recordAttributes + [
+            'tahun_ssrd' => $currentYear - 1,
+            'tahun_retribusi' => $currentYear - 1,
+            'jumlah_retribusi' => 3400,
+        ]);
+
+        Livewire::actingAs($this->adminUser)
+            ->test(PendapatanPasarIndex::class)
+            ->assertViewHas('totalNominalCurrentYear', 1200.0)
+            ->assertViewHas('totalTransaksiCurrentYear', 1)
+            ->set('filterTahun', (string) ($currentYear - 1))
+            ->assertViewHas('totalNominalCurrentYear', 1200.0)
+            ->assertViewHas('totalTransaksiCurrentYear', 1);
     }
 
     public function test_can_create_ssrd_record(): void
